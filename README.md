@@ -71,13 +71,19 @@
 - 可展开/收起左侧 Navigation Rail + 吸顶毛玻璃 Top App Bar + 跨页面缓存全部版块目录抽屉.
 - 全页面重构: 首页 Bento 分段动态看板、列表/图墙模式、看帖页灯箱与已购状态识别、发帖编辑页、个人中心、短消息、社区任务、全站搜索与跳转页.
 
+![South Plus MD3E 预览](./images/preview-md3e.png)
+
 ## 2. [South Plus Liquid Glass](./liquid-glass/README.md) — Apple Liquid Glass (macOS Tahoe 26 / iOS 26)
 - 严格遵循 Apple Liquid Glass 官方 HIG 三层架构: 顶层悬浮导航与弹层启用真实 Chromium `backdrop-filter: url(#svg-filter)` 光学折射管线（Canvas SDF + Snell 定律位移贴图 + RGB 棱镜色散 + Schlick 菲涅尔高光）, 主体内容轻量化 Inset Grouped 卡片保障 60fps 流畅滚动.
 - macOS 风格离岸悬浮侧边栏 + 胶囊顶栏 + 控制中心弹层 + Spotlight 全局命令面板 (`Ctrl/⌘ + K`) + iOS 26 自动收折底部悬浮 Dock.
 
+![South Plus Liquid Glass 预览](./images/preview-liquid-glass.png)
+
 ## 3. [South Plus Fluent 2](./fluent2/README.md) — Microsoft Fluent 2 (Windows 11 Bloom Mica)
 - Windows 11 Fluent 2 定制 SVG 徽标、动态呼吸 Bloom Mica 环境画布、WinUI 3 定向光照描边、Acrylic 磨砂噪点与 Fluent Reveal 悬停微光追踪.
 - 顶部一体化 TitleBar + AutoSuggestBox（版块直达与全站搜索）、可折叠 NavigationView + 内联 TreeView、帖子上下文粘性 CommandBar 与 Win11 右侧设置抽屉.
+
+![South Plus Fluent 2 预览](./images/preview-fluent2.png)
 
 # 配置
 ## 最低配置
