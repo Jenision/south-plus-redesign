@@ -2,7 +2,7 @@
 // @name         South Plus Fluent 2 (南+ 微软 Fluent 2 现代重构)
 // @name:zh-CN   South Plus Fluent 2 (南+ 微软 Fluent 2 现代重构)
 // @namespace    https://github.com/Jenision/south-plus-fluent2
-// @version      1.0.0
+// @version      1.0.1
 // @description  将南+ (South Plus / North Plus 等镜像站) 重构为新一代消费级 Microsoft Fluent 2 Design System（Windows 11 Bloom Mica + Microsoft Store / Copilot 层次光影、WinUI 3 定向光照描边、Acrylic 磨砂噪点、Fluent Reveal 悬停微光与全页面 Virtual DOM 重建）。
 // @author       Jenision
 // @homepageURL  https://github.com/Jenision/south-plus-redesign
@@ -2766,8 +2766,19 @@ html.fl2-ready #pw_box {
   }
 
   function extractPagination(root = document) {
-    const candidates = qsa('.t3 .pages, .pages, .page, [class*="pages"]', root)
-      .filter((node) => !node.closest('#fl2-shell'));
+    const candidateSet = new Set();
+    qsa('.t3 .pages, .pages, .page, [class*="pages"], .pagination, .pager, .pg', root).forEach((node) => {
+      if (!node.closest('#fl2-shell')) candidateSet.add(node);
+    });
+    qsa('a[href]', root).forEach((a) => {
+      if (a.closest('#fl2-shell')) return;
+      const href = (a.getAttribute('href') || '').trim();
+      if (!/(?:-|&|\?)page[-=]\d+/i.test(href)) return;
+      if (/action-previous|goto-(?:previous|next)/i.test(href)) return;
+      const box = a.closest('.pages, .page, .pagination, .pager, .pg, ul, td, div');
+      if (box && !box.closest('#fl2-shell')) candidateSet.add(box);
+    });
+    const candidates = Array.from(candidateSet);
     if (!candidates.length) return null;
 
     const parseJumpTemplate = (inp) => {
@@ -2784,7 +2795,7 @@ html.fl2-ready #pw_box {
 
     const deriveTemplateFromHref = (href) => {
       if (!href || href === '#' || /^javascript:/i.test(href)) return null;
-      let m = href.match(/^(.*?(?:-|&)page-)(\d+)(.*)$/i);
+      let m = href.match(/^(.*?(?:-|&|\?)page-)(\d+)(.*)$/i);
       if (m) return { prefix: m[1], suffix: m[3] || '' };
       m = href.match(/^(.*?[?&]page=)(\d+)(.*)$/i);
       if (m) return { prefix: m[1], suffix: m[3] || '' };
@@ -2809,13 +2820,14 @@ html.fl2-ready #pw_box {
       const jumpInput = qs('input[type="text"], input[type="number"], input:not([type])', pagesBox);
       if (jumpInput) goTemplate = parseJumpTemplate(jumpInput);
 
-      const ul = qs('ul', pagesBox);
+      const ul = pagesBox.tagName === 'UL' ? pagesBox : qs('ul', pagesBox);
       const nodes = ul ? qsa(':scope > li', ul) : Array.from(pagesBox.children);
 
       const pushLink = (a) => {
         const href = (a.getAttribute('href') || '').trim();
         const label = a.textContent.trim();
         if (!label || !href || /^javascript:/i.test(href)) return;
+        if (/action-previous|goto-(?:previous|next)/i.test(href)) return;
         if (!goTemplate) {
           const derived = deriveTemplateFromHref(href);
           if (derived) goTemplate = derived;
@@ -2880,26 +2892,35 @@ html.fl2-ready #pw_box {
       }
       if (!summary && currentPage && totalPages) summary = `${currentPage}/${totalPages}`;
 
+      let hasPageLink = false;
       items.forEach((it) => {
         if (!it.href) return;
         const pm = it.href.match(/(?:-|&|\?)page[-=](\d+)/i);
         if (pm) {
+          hasPageLink = true;
           const n = parseInt(pm[1], 10);
           if (n > totalPages) totalPages = n;
         }
       });
       if (currentPage && totalPages) summary = `${currentPage}/${totalPages}`;
 
+      const isPagination = totalPages > 1 || Boolean(goTemplate) || hasPageLink || numPages.length > 1;
+      if (!isPagination) return null;
+
       return { items, summary, currentPage, totalPages, goTemplate };
     };
 
+    let best = null;
     for (const box of candidates) {
       const parsed = parseSingleBox(box);
-      if (parsed && (parsed.items.length > 1 || parsed.totalPages > 1 || parsed.items.some((i) => !i.current))) {
-        return parsed;
+      if (!parsed) continue;
+      if (parsed.totalPages > 1 || parsed.items.length > 1 || parsed.items.some((i) => !i.current)) {
+        if (!best || (parsed.goTemplate && !best.goTemplate) || parsed.items.length > best.items.length) {
+          best = parsed;
+        }
       }
     }
-    return null;
+    return best;
   }
 
   function buildPaginationNode(pag) {

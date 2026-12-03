@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         South Plus MD3E — 南+ Material Design 3 Expressive
 // @namespace    https://south-plus.net/md3e
-// @version      1.0.0
+// @version      1.0.1
 // @description  将南+ (South Plus / North Plus 等镜像站) 全面重构为 Google Material Design 3 Expressive (MD3E) 视觉风格与现代交互操作逻辑
 // @author       Jenision
 // @homepageURL  https://github.com/Jenision/south-plus-redesign
@@ -3950,8 +3950,19 @@ html[data-fontsize="large"] .m3-post-body .f14 { font-size: 17px !important; }
   }
 
   function extractPagination(root = document) {
-    const candidates = qsa('.t3 .pages, .pages, .page, [class*="pages"]', root)
-      .filter((node) => !node.closest('#sp-md3e-app'));
+    const candidateSet = new Set();
+    qsa('.t3 .pages, .pages, .page, [class*="pages"], .pagination, .pager, .pg', root).forEach((node) => {
+      if (!node.closest('#sp-md3e-app')) candidateSet.add(node);
+    });
+    qsa('a[href]', root).forEach((a) => {
+      if (a.closest('#sp-md3e-app')) return;
+      const href = (a.getAttribute('href') || '').trim();
+      if (!/(?:-|&|\?)page[-=]\d+/i.test(href)) return;
+      if (/action-previous|goto-(?:previous|next)/i.test(href)) return;
+      const box = a.closest('.pages, .page, .pagination, .pager, .pg, ul, td, div');
+      if (box && !box.closest('#sp-md3e-app')) candidateSet.add(box);
+    });
+    const candidates = Array.from(candidateSet);
     if (!candidates.length) return null;
 
     const parseJumpTemplate = (inp) => {
@@ -3968,7 +3979,7 @@ html[data-fontsize="large"] .m3-post-body .f14 { font-size: 17px !important; }
 
     const deriveTemplateFromHref = (href) => {
       if (!href || href === '#' || /^javascript:/i.test(href)) return null;
-      let m = href.match(/^(.*?(?:-|&)page-)(\d+)(.*)$/i);
+      let m = href.match(/^(.*?(?:-|&|\?)page-)(\d+)(.*)$/i);
       if (m) return { prefix: m[1], suffix: m[3] || '' };
       m = href.match(/^(.*?[?&]page=)(\d+)(.*)$/i);
       if (m) return { prefix: m[1], suffix: m[3] || '' };
@@ -3993,13 +4004,14 @@ html[data-fontsize="large"] .m3-post-body .f14 { font-size: 17px !important; }
       const jumpInput = qs('input[type="text"], input[type="number"], input:not([type])', pagesBox);
       if (jumpInput) goTemplate = parseJumpTemplate(jumpInput);
 
-      const ul = qs('ul', pagesBox);
+      const ul = pagesBox.tagName === 'UL' ? pagesBox : qs('ul', pagesBox);
       const nodes = ul ? qsa(':scope > li', ul) : Array.from(pagesBox.children);
 
       const pushLink = (a) => {
         const href = (a.getAttribute('href') || '').trim();
         const label = a.textContent.trim();
         if (!label || !href || /^javascript:/i.test(href)) return;
+        if (/action-previous|goto-(?:previous|next)/i.test(href)) return;
         if (!goTemplate) {
           const derived = deriveTemplateFromHref(href);
           if (derived) goTemplate = derived;
@@ -4077,10 +4089,12 @@ html[data-fontsize="large"] .m3-post-body .f14 { font-size: 17px !important; }
       }
 
       // Also infer totalPages from the last-page href if larger than visible pills
+      let hasPageLink = false;
       items.forEach((it) => {
         if (!it.href) return;
         const pm = it.href.match(/(?:-|&|\?)page[-=](\d+)/i);
         if (pm) {
+          hasPageLink = true;
           const n = parseInt(pm[1], 10);
           if (n > totalPages) totalPages = n;
         }
@@ -4089,16 +4103,23 @@ html[data-fontsize="large"] .m3-post-body .f14 { font-size: 17px !important; }
         summary = `${currentPage}/${totalPages}`;
       }
 
+      const isPagination = totalPages > 1 || Boolean(goTemplate) || hasPageLink || numPages.length > 1;
+      if (!isPagination) return null;
+
       return { items, summary, currentPage, totalPages, goTemplate };
     };
 
+    let best = null;
     for (const box of candidates) {
       const parsed = parseSingleBox(box);
-      if (parsed && (parsed.items.length > 1 || parsed.totalPages > 1 || parsed.items.some((i) => !i.current))) {
-        return parsed;
+      if (!parsed) continue;
+      if (parsed.totalPages > 1 || parsed.items.length > 1 || parsed.items.some((i) => !i.current)) {
+        if (!best || (parsed.goTemplate && !best.goTemplate) || parsed.items.length > best.items.length) {
+          best = parsed;
+        }
       }
     }
-    return null;
+    return best;
   }
 
   /* ============================================================================
