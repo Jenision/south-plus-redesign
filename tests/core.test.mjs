@@ -1,0 +1,170 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { detectRoute } from '../src/shared/route.js';
+import { migrateLegacyPrefs } from '../src/shared/store.js';
+import { parseFidFromHref, parseTidFromHref, escapeHtml } from '../src/shared/dom.js';
+import { parseAjaxText } from '../src/shared/ajax.js';
+import { parseSmartTitle, extractPagination } from '../src/shared/parsers.js';
+import { computeSnellDeflection } from '../src/themes/liquid-glass/optics.js';
+
+function makeMockDoc(selectors = {}, bodyText = '', title = '') {
+  return {
+    title,
+    body: { textContent: bodyText },
+    querySelector: (sel) => selectors[sel] || null,
+    querySelectorAll: (sel) => selectors[sel] || []
+  };
+}
+
+test('detectRoute identifies all 15 South Plus page routes accurately', () => {
+  const shellDoc = makeMockDoc({ '#wrapA': {} });
+
+  assert.equal(detectRoute(shellDoc, { pathname: '/index.php', href: 'https://south-plus.net/index.php' }).type, 'index');
+  assert.equal(detectRoute(shellDoc, { pathname: '/', href: 'https://south-plus.net/' }).type, 'index');
+  assert.equal(detectRoute(shellDoc, { pathname: '/thread.php', href: 'https://south-plus.net/thread.php?fid-9.html' }).type, 'thread_list');
+  assert.equal(detectRoute(shellDoc, { pathname: '/thread_new.php', href: 'https://south-plus.net/thread_new.php?fid-221-page-1.html' }).type, 'thread_wall');
+  assert.equal(detectRoute(shellDoc, { pathname: '/read.php', href: 'https://south-plus.net/read.php?tid-3038533.html' }).type, 'read');
+  assert.equal(detectRoute(shellDoc, { pathname: '/post.php', href: 'https://south-plus.net/post.php?fid-9.html' }).type, 'post');
+  assert.equal(detectRoute(shellDoc, { pathname: '/u.php', href: 'https://south-plus.net/u.php?action-topic-uid-1.html' }).type, 'user');
+  assert.equal(detectRoute(shellDoc, { pathname: '/message.php', href: 'https://south-plus.net/message.php' }).type, 'message');
+  assert.equal(detectRoute(shellDoc, { pathname: '/profile.php', href: 'https://south-plus.net/profile.php?action-modify.html' }).type, 'profile');
+  assert.equal(detectRoute(shellDoc, { pathname: '/userpay.php', href: 'https://south-plus.net/userpay.php' }).type, 'userpay');
+  assert.equal(detectRoute(shellDoc, { pathname: '/plugin.php', href: 'https://south-plus.net/plugin.php?H_name-tasks.html' }).type, 'tasks');
+  assert.equal(detectRoute(shellDoc, { pathname: '/search.php', href: 'https://south-plus.net/search.php' }).type, 'search');
+  assert.equal(detectRoute(shellDoc, { pathname: '/search2.php', href: 'https://south-plus.net/search2.php?orderway-postdate.html' }).type, 'search_results');
+  assert.equal(detectRoute(shellDoc, { pathname: '/login.php', href: 'https://south-plus.net/login.php' }).type, 'login');
+  assert.equal(detectRoute(shellDoc, { pathname: '/register.php', href: 'https://south-plus.net/register.php' }).type, 'register');
+
+  const redirectDoc = makeMockDoc({ 'meta[http-equiv="refresh"]': {} }, '提示信息 操作成功');
+  assert.equal(detectRoute(redirectDoc, { pathname: '/post.php', href: 'https://south-plus.net/post.php' }).type, 'redirect');
+});
+
+test('parseSmartTitle extracts semantic tags and cleans redundant brackets', () => {
+  const res = parseSmartTitle('【新汉化作品】[自购][AI汉化][百度][2.4GB] 某部测试作品 RJ01234567');
+  assert.equal(res.clean, '某部测试作品 RJ01234567');
+  assert.deepEqual(
+    res.tags.map((t) => t.label),
+    ['新汉化', '自购', 'AI汉化', '百度', '2.4GB', 'RJ01234567']
+  );
+});
+
+test('migrateLegacyPrefs merges legacy values safely without dropping defaults', () => {
+  const defaults = { colorMode: 'auto', palette: 'sakura', density: 'comfortable', cleanAds: true };
+  const merged = migrateLegacyPrefs({ colorMode: 'dark', cleanAds: false, staleKey: 123 }, defaults);
+  assert.deepEqual(merged, { colorMode: 'dark', palette: 'sakura', density: 'comfortable', cleanAds: false });
+  assert.deepEqual(migrateLegacyPrefs(null, defaults), defaults);
+});
+
+test('DOM and AJAX helpers extract IDs, escape HTML, and unwrap PHPWind CDATA', () => {
+  assert.equal(parseFidFromHref('thread.php?fid-221-page-2.html'), '221');
+  assert.equal(parseFidFromHref('thread.php?fid=170'), '170');
+  assert.equal(parseTidFromHref('read.php?tid-3038533-fpage-0.html'), '3038533');
+  assert.equal(parseTidFromHref('read.php?tid=2493471'), '2493471');
+  assert.equal(escapeHtml('<a href="x">&</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;');
+  assert.equal(
+    parseAjaxText('<?xml version="1.0"?><ajax><![CDATA[收藏<b>成功</b>！]]></ajax>'),
+    '收藏 成功 ！'
+  );
+});
+
+test('extractPagination filters prev/next thread links and parses real multi-page boxes', () => {
+  const makeLink = (label, href) => ({
+    tagName: 'A',
+    textContent: label,
+    classList: { contains: () => false },
+    getAttribute: (k) => (k === 'href' ? href : null),
+    closest: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => []
+  });
+
+  const makeLi = (child, isBold = false) => ({
+    tagName: 'LI',
+    textContent: child.textContent,
+    classList: { contains: () => false },
+    children: [child],
+    querySelector: (sel) => {
+      if (isBold && sel.includes('b')) return child;
+      if (!isBold && sel === 'a') return child;
+      return null;
+    },
+    querySelectorAll: () => []
+  });
+
+  const prevNextOnlyBox = {
+    tagName: 'SPAN',
+    textContent: '上一主题 下一主题',
+    classList: { contains: (c) => c === 'pages' },
+    children: [
+      makeLink('上一主题', 'job.php?action-previous-fid-9-tid-100-goto-previous.html'),
+      makeLink('下一主题', 'job.php?action-previous-fid-9-tid-100-goto-next.html')
+    ],
+    closest: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => []
+  };
+
+  const p1 = makeLi({ tagName: 'B', textContent: '1' }, true);
+  const p2 = makeLi(makeLink('2', 'read.php?tid-2038640-page-2.html'));
+  const p3 = makeLi(makeLink('3', 'read.php?tid-2038640-page-3.html'));
+  const ul = {
+    tagName: 'UL',
+    children: [p1, p2, p3],
+    querySelectorAll: (sel) => (sel === ':scope > li' ? [p1, p2, p3] : [])
+  };
+  const realBox = {
+    tagName: 'DIV',
+    textContent: '« 1 2 3 » Pages: 1/18 Go',
+    classList: { contains: (c) => c === 'pages' },
+    children: [ul],
+    closest: () => null,
+    querySelector: (sel) => (sel === 'ul' ? ul : null),
+    querySelectorAll: () => []
+  };
+
+  const fakeRoot = {
+    querySelectorAll: (sel) => {
+      if (sel.includes('.pages')) return [prevNextOnlyBox, realBox];
+      return [];
+    }
+  };
+
+  const result = extractPagination(fakeRoot);
+  assert.ok(result);
+  assert.equal(result.currentPage, 1);
+  assert.equal(result.totalPages, 18);
+  assert.equal(result.summary, '1/18');
+  assert.equal(result.nextHref, 'read.php?tid-2038640-page-2.html');
+  assert.equal(result.buildPageUrl(9), 'read.php?tid-2038640-page-9.html');
+
+  // Thread with only prev/next thread links (single-page thread) must return null
+  const singlePageRoot = {
+    querySelectorAll: (sel) => (sel.includes('.pages') ? [prevNextOnlyBox] : [])
+  };
+  assert.equal(extractPagination(singlePageRoot), null);
+});
+
+test('computeSnellDeflection produces smooth monotonic bezel refraction profile', () => {
+  const edge = computeSnellDeflection(0, 20, 1.50);
+  const mid = computeSnellDeflection(10, 20, 1.50);
+  const inner = computeSnellDeflection(20, 20, 1.50);
+  assert.ok(edge > mid && mid > inner, `Expected edge(${edge}) > mid(${mid}) > inner(${inner})`);
+  assert.equal(inner, 0);
+  assert.ok(edge <= 1.001 && edge >= 0.99);
+});
+
+test('extractPagination ignores breadcrumb and post-body containers on single-page threads', () => {
+  const fakeLink = {
+    tagName: 'A',
+    textContent: '南+ South Plus',
+    getAttribute: (k) => (k === 'href' ? 'read.php?tid-1-page-1.html' : null),
+    closest: (sel) => (sel.includes('#breadcrumbs') ? {} : null)
+  };
+  const fakeRoot = {
+    querySelectorAll: (sel) => (sel === 'a[href]' ? [fakeLink] : [])
+  };
+  assert.equal(extractPagination(fakeRoot), null);
+});
+
+

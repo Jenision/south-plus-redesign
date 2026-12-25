@@ -1,0 +1,61 @@
+/* MD3E Forum List & Picture Wall Route Styles */
+.m3-toolbar-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.m3-chip-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.m3-sort-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.m3-select {
+  height: 34px; padding: 0 12px; border-radius: var(--md-radius-sm);
+  border: 1px solid var(--md-outline); background: var(--md-surface-container-low);
+  color: var(--md-on-surface); font-size: 12.5px;
+}
+
+.m3-thread-list { display: flex; flex-direction: column; gap: 8px; }
+html[data-sp-density="compact"] .m3-thread-list { gap: 4px; }
+.m3-thread-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 16px; border-radius: var(--md-radius-md);
+  background: var(--md-surface-container-lowest); border: 1px solid var(--md-outline-variant);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+html[data-sp-density="compact"] .m3-thread-row { padding: 9px 14px; }
+.m3-thread-row:hover { background: var(--md-surface-container-low); border-color: var(--md-primary); }
+.m3-thread-status {
+  width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--md-surface-container-high); color: var(--md-on-surface-variant);
+}
+.m3-thread-status.is-pin, .m3-thread-status.is-notice { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+.m3-thread-status.is-hot, .m3-thread-status.is-digest { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.m3-thread-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.m3-thread-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.m3-thread-title { font-family: var(--md-font-brand); font-size: 15px; font-weight: 700; color: var(--md-on-surface); line-height: 1.4; }
+.m3-thread-title:hover { color: var(--md-primary); }
+.m3-thread-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--md-on-surface-variant); }
+.m3-thread-stats { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.m3-tpage-chip {
+  padding: 1px 7px; border-radius: 999px; font-size: 11px;
+  background: var(--md-surface-container-high); color: var(--md-on-surface-variant);
+}
+.m3-tpage-chip:hover { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+
+/* Picture Wall */
+.m3-wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 14px; }
+.m3-wall-card {
+  background: var(--md-surface-container-lowest); border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-radius-lg); overflow: hidden; display: flex; flex-direction: column;
+  transition: transform 0.2s var(--md-ease-expressive), border-color 0.18s;
+}
+.m3-wall-card:hover { transform: translateY(-3px); border-color: var(--md-primary); }
+.m3-wall-media { position: relative; aspect-ratio: 4 / 3; background: var(--md-surface-container); overflow: hidden; }
+.m3-wall-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.m3-wall-grid.is-contain .m3-wall-media img { object-fit: contain; }
+.m3-wall-overlay { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity 0.16s; }
+.m3-wall-card:hover .m3-wall-overlay { opacity: 1; }
+.m3-wall-float-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: rgba(20, 16, 22, 0.72); color: #fff; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.m3-wall-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.m3-wall-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.m3-wall-title { font-family: var(--md-font-brand); font-size: 13.5px; font-weight: 700; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.m3-wall-foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 11.5px; color: var(--md-on-surface-variant); }

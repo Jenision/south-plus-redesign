@@ -1,0 +1,85 @@
+/* Microsoft Fluent 2 (Windows 11 Bloom Mica / WinUI 3) Tokens + Anti-FOUC */
+:root {
+  --fl-font: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --fl-font-mono: "Cascadia Code", ui-monospace, Consolas, monospace;
+  --fl-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --fl-content-max: 1200px;
+  --fl-post-size: 14.5px;
+}
+
+/* WinUI 3 Neutral Layering */
+html[data-fl-theme="light"] {
+  --fl-text: #1B1B1B; --fl-text-secondary: #5C5C5C; --fl-text-tertiary: #7A7A7A;
+  --fl-layer: rgba(255, 255, 255, 0.78); --fl-layer-solid: #FFFFFF; --fl-layer-hover: rgba(255, 255, 255, 0.94);
+  --fl-acrylic: rgba(249, 250, 252, 0.84); --fl-subtle: rgba(0, 0, 0, 0.042); --fl-subtle-hover: rgba(0, 0, 0, 0.068);
+  --fl-stroke: rgba(0, 0, 0, 0.085); --fl-stroke-top: rgba(255, 255, 255, 0.90); --fl-stroke-strong: rgba(0, 0, 0, 0.18);
+  --fl-shadow: 0 2px 6px rgba(0, 0, 0, 0.045), 0 8px 24px rgba(0, 0, 0, 0.055);
+  --fl-flyout-shadow: 0 14px 36px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --fl-scrim: rgba(0, 0, 0, 0.28);
+}
+html[data-fl-theme="dark"] {
+  --fl-text: #F5F5F5; --fl-text-secondary: #B8B8C0; --fl-text-tertiary: #8A8A94;
+  --fl-layer: rgba(36, 39, 46, 0.74); --fl-layer-solid: #262930; --fl-layer-hover: rgba(46, 50, 58, 0.86);
+  --fl-acrylic: rgba(30, 32, 38, 0.84); --fl-subtle: rgba(255, 255, 255, 0.06); --fl-subtle-hover: rgba(255, 255, 255, 0.10);
+  --fl-stroke: rgba(255, 255, 255, 0.09); --fl-stroke-top: rgba(255, 255, 255, 0.15); --fl-stroke-strong: rgba(255, 255, 255, 0.22);
+  --fl-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 10px 26px rgba(0, 0, 0, 0.28);
+  --fl-flyout-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --fl-scrim: rgba(0, 0, 0, 0.56);
+}
+
+/* 5 Win11 Bloom Mica Accents */
+html[data-fl-theme="light"], html[data-fl-theme="light"][data-fl-accent="blue"] {
+  --fl-accent: #0F6CBD; --fl-accent-fg: #FFFFFF; --fl-tint: #EBF4FC; --fl-logo-1: #479EF5; --fl-logo-2: #0F6CBD; --fl-logo-3: #115EA3;
+  --fl-canvas: #EEF2F8; --fl-bloom-1: rgba(15, 108, 189, 0.15); --fl-bloom-2: rgba(0, 178, 196, 0.10); --fl-bloom-3: rgba(124, 58, 237, 0.08);
+}
+html[data-fl-theme="dark"], html[data-fl-theme="dark"][data-fl-accent="blue"] {
+  --fl-accent: #479EF5; --fl-accent-fg: #07192C; --fl-tint: rgba(71, 158, 245, 0.18); --fl-logo-1: #62ABF5; --fl-logo-2: #479EF5; --fl-logo-3: #2886DE;
+  --fl-canvas: #13161C; --fl-bloom-1: rgba(38, 128, 235, 0.22); --fl-bloom-2: rgba(0, 178, 196, 0.14); --fl-bloom-3: rgba(138, 92, 246, 0.13);
+}
+html[data-fl-theme="light"][data-fl-accent="teal"] {
+  --fl-accent: #038387; --fl-accent-fg: #FFFFFF; --fl-tint: #E6F7F7; --fl-logo-1: #2DD4BF; --fl-logo-2: #038387; --fl-logo-3: #0F6CBD;
+  --fl-canvas: #ECF4F4; --fl-bloom-1: rgba(3, 131, 135, 0.15); --fl-bloom-2: rgba(15, 108, 189, 0.10); --fl-bloom-3: rgba(16, 185, 129, 0.08);
+}
+html[data-fl-theme="dark"][data-fl-accent="teal"] {
+  --fl-accent: #2DD4BF; --fl-accent-fg: #042224; --fl-tint: rgba(45, 212, 191, 0.18); --fl-logo-1: #5EEAD4; --fl-logo-2: #2DD4BF; --fl-logo-3: #14B8A6;
+  --fl-canvas: #111819; --fl-bloom-1: rgba(20, 184, 166, 0.21); --fl-bloom-2: rgba(56, 189, 248, 0.13); --fl-bloom-3: rgba(52, 211, 153, 0.11);
+}
+html[data-fl-theme="light"][data-fl-accent="purple"] {
+  --fl-accent: #7719AA; --fl-accent-fg: #FFFFFF; --fl-tint: #F5EBFA; --fl-logo-1: #C084FC; --fl-logo-2: #7719AA; --fl-logo-3: #4338CA;
+  --fl-canvas: #F2EFF7; --fl-bloom-1: rgba(119, 25, 170, 0.13); --fl-bloom-2: rgba(99, 102, 241, 0.10); --fl-bloom-3: rgba(236, 72, 153, 0.07);
+}
+html[data-fl-theme="dark"][data-fl-accent="purple"] {
+  --fl-accent: #C084FC; --fl-accent-fg: #200630; --fl-tint: rgba(192, 132, 252, 0.18); --fl-logo-1: #D8B4FE; --fl-logo-2: #C084FC; --fl-logo-3: #9333EA;
+  --fl-canvas: #16131D; --fl-bloom-1: rgba(168, 85, 247, 0.21); --fl-bloom-2: rgba(99, 102, 241, 0.14); --fl-bloom-3: rgba(244, 114, 182, 0.10);
+}
+html[data-fl-theme="light"][data-fl-accent="crimson"] {
+  --fl-accent: #C4314B; --fl-accent-fg: #FFFFFF; --fl-tint: #FCEBEF; --fl-logo-1: #FB7185; --fl-logo-2: #C4314B; --fl-logo-3: #881337;
+  --fl-canvas: #F7EFF2; --fl-bloom-1: rgba(196, 49, 75, 0.13); --fl-bloom-2: rgba(245, 158, 11, 0.09); --fl-bloom-3: rgba(168, 85, 247, 0.07);
+}
+html[data-fl-theme="dark"][data-fl-accent="crimson"] {
+  --fl-accent: #FB7185; --fl-accent-fg: #2A060E; --fl-tint: rgba(251, 113, 133, 0.18); --fl-logo-1: #FDA4AF; --fl-logo-2: #FB7185; --fl-logo-3: #E11D48;
+  --fl-canvas: #1B1316; --fl-bloom-1: rgba(244, 63, 94, 0.20); --fl-bloom-2: rgba(251, 146, 60, 0.12); --fl-bloom-3: rgba(192, 132, 252, 0.10);
+}
+html[data-fl-theme="light"][data-fl-accent="green"] {
+  --fl-accent: #107C10; --fl-accent-fg: #FFFFFF; --fl-tint: #EBF7EB; --fl-logo-1: #4ADE80; --fl-logo-2: #107C10; --fl-logo-3: #038387;
+  --fl-canvas: #EEF4EF; --fl-bloom-1: rgba(16, 124, 16, 0.13); --fl-bloom-2: rgba(3, 131, 135, 0.09); --fl-bloom-3: rgba(234, 179, 8, 0.07);
+}
+html[data-fl-theme="dark"][data-fl-accent="green"] {
+  --fl-accent: #4ADE80; --fl-accent-fg: #04210C; --fl-tint: rgba(74, 222, 128, 0.18); --fl-logo-1: #86EFAC; --fl-logo-2: #4ADE80; --fl-logo-3: #16A34A;
+  --fl-canvas: #121814; --fl-bloom-1: rgba(34, 197, 94, 0.19); --fl-bloom-2: rgba(20, 184, 166, 0.13); --fl-bloom-3: rgba(250, 204, 21, 0.08);
+}
+
+html[data-fl-wide="true"] { --fl-content-max: 1500px; }
+html[data-fl-font="small"] { --fl-post-size: 13.5px; }
+html[data-fl-font="medium"] { --fl-post-size: 14.5px; }
+html[data-fl-font="large"] { --fl-post-size: 16.5px; }
+
+html.fl2-loading body { opacity: 0 !important; background: var(--fl-canvas) !important; }
+html.fl2-ready body {
+  opacity: 1 !important; margin: 0 !important; padding: 0 !important;
+  background: var(--fl-canvas) !important; color: var(--fl-text) !important;
+  font-family: var(--fl-font) !important; font-size: 14px !important; line-height: 1.55 !important;
+}
+html.fl2-ready #wrapA,
+html.fl2-ready #footer,
+html.fl2-ready #toptool { display: none !important; }

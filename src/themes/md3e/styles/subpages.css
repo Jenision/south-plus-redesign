@@ -1,0 +1,65 @@
+/* MD3E Subpages: Post Composer, User Space, Settings Center, Tasks, Search, Auth, Redirect */
+.m3-u-hero {
+  background: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-radius-xl); padding: 22px 24px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.m3-u-identity { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.m3-u-avatar { width: 72px; height: 72px; border-radius: 22px; object-fit: cover; border: 2px solid var(--md-primary-container); }
+.m3-u-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.m3-u-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+
+.m3-settings-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
+.m3-settings-nav {
+  background: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-radius-lg); padding: 10px; display: flex; flex-direction: column; gap: 4px;
+}
+.m3-settings-nav a {
+  padding: 10px 14px; border-radius: var(--md-radius-full); font-family: var(--md-font-brand);
+  font-size: 13.5px; font-weight: 600; color: var(--md-on-surface-variant);
+}
+.m3-settings-nav a:hover { background: var(--md-surface-container-high); color: var(--md-on-surface); }
+.m3-settings-nav a.is-active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+
+.m3-task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.m3-task-card {
+  background: var(--md-surface-container-lowest); border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-radius-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+}
+.m3-task-icon-box {
+  width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0;
+  background: var(--md-surface-container); display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.m3-task-icon-box img { width: 42px; height: 42px; object-fit: contain; }
+.m3-task-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--md-outline-variant); }
+
+.m3-composer-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; align-items: start; }
+.m3-post-rule {
+  padding: 12px 16px; border-radius: var(--md-radius-md);
+  background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); font-size: 13px;
+}
+
+.m3-auth-card {
+  max-width: 560px; width: 100%; margin: 24px auto;
+  background: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-radius-xl); padding: 26px 28px; display: flex; flex-direction: column; gap: 16px;
+}
+
+.m3-status-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: var(--md-surface);
+}
+.m3-status-card {
+  max-width: 460px; width: 100%; text-align: center; padding: 30px 28px;
+  background: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-radius-xl); display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.m3-status-icon {
+  width: 56px; height: 56px; border-radius: 18px;
+  background: var(--md-primary-container); color: var(--md-on-primary-container);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+@media (max-width: 860px) {
+  .m3-u-grid, .m3-settings-grid, .m3-composer-grid { grid-template-columns: 1fr; }
+}
