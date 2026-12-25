@@ -4,12 +4,12 @@
   border-radius: var(--md-radius-xl); padding: 20px 24px;
   display: flex; flex-direction: column; gap: 12px;
 }
-.m3-thread-h1 { margin: 0; font-family: var(--md-font-brand); font-size: clamp(18px, 2.2vw, 24px); font-weight: 800; line-height: 1.35; }
+.m3-thread-h1 { margin: 0; font-family: var(--md-font-brand); font-size: clamp(18px, 2.2vw, 24px); font-weight: 700; line-height: 1.38; }
 .m3-post-list { display: flex; flex-direction: column; gap: 14px; }
 
 .m3-post-card {
   background: var(--md-surface-container-lowest); border: 1px solid var(--md-outline-variant);
-  border-radius: var(--md-radius-lg); overflow: hidden;
+  border-radius: var(--md-radius-lg); overflow: hidden; box-shadow: var(--md-elev-1);
 }
 .m3-post-card.is-op { border-color: color-mix(in srgb, var(--md-primary) 50%, var(--md-outline-variant)); }
 .m3-post-head {
@@ -22,7 +22,7 @@
   border: 2px solid var(--md-outline-variant); background: var(--md-surface-container-high); cursor: pointer;
 }
 .m3-avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.m3-author-name { font-family: var(--md-font-brand); font-size: 14.5px; font-weight: 800; color: var(--md-on-surface); }
+.m3-author-name { font-family: var(--md-font-brand); font-size: 14.5px; font-weight: 700; color: var(--md-on-surface); }
 .m3-post-time { font-size: 12px; color: var(--md-on-surface-variant); margin-top: 2px; }
 
 .m3-post-body {

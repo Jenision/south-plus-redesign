@@ -1,34 +1,38 @@
-/* MD3E Design Tokens — 5 Expressive Palettes (Light & Dark) + Anti-FOUC */
+/* MD3E Design Tokens — 5 Expressive Palettes (Light & Dark) + Crisp Typography + Anti-FOUC */
 :root {
-  --md-font-brand: "Google Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --md-font-plain: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --md-font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --md-font-brand: "Segoe UI Variable", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  --md-font-plain: "Segoe UI Variable", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  --md-font-mono: "Cascadia Code", "JetBrains Mono", ui-monospace, Consolas, monospace;
   --md-radius-xs: 8px;
   --md-radius-sm: 12px;
   --md-radius-md: 16px;
   --md-radius-lg: 24px;
   --md-radius-xl: 28px;
   --md-radius-full: 9999px;
-  --md-ease-expressive: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --md-ease-expressive: cubic-bezier(0.38, 1.21, 0.22, 1);
   --md-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-elev-1: 0 1px 3px 1px rgba(0, 0, 0, 0.06), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --md-elev-2: 0 3px 10px 2px rgba(0, 0, 0, 0.08), 0 1px 3px 0 rgba(0, 0, 0, 0.05);
   --md-post-size: 15px;
-  --md-content-max: 1180px;
+  --md-content-max: 1240px;
 }
 
 /* Sakura (Default) */
 html[data-sp-theme="light"],
 html[data-sp-theme="light"][data-sp-palette="sakura"] {
+  color-scheme: light;
   --md-primary: #B33B5F; --md-on-primary: #FFFFFF; --md-primary-container: #FFD9E1; --md-on-primary-container: #3F0018;
   --md-secondary: #75565E; --md-on-secondary: #FFFFFF; --md-secondary-container: #FFD9E1; --md-on-secondary-container: #2B151B;
   --md-tertiary: #7B5733; --md-on-tertiary: #FFFFFF; --md-tertiary-container: #FFDCBE; --md-on-tertiary-container: #2D1600;
   --md-error: #BA1A1A; --md-error-container: #FFDAD6; --md-on-error-container: #410002;
   --md-surface: #FFF8F8; --md-surface-container-lowest: #FFFFFF; --md-surface-container-low: #FDF0F2;
   --md-surface-container: #F7EAEC; --md-surface-container-high: #F1E4E6; --md-surface-container-highest: #EBDEE1;
-  --md-on-surface: #22191B; --md-on-surface-variant: #524346; --md-outline: #847376; --md-outline-variant: #D6C2C5;
+  --md-on-surface: #22191B; --md-on-surface-variant: #524346; --md-outline: #847376; --md-outline-variant: #E4D0D4;
   --md-inverse-surface: #382E30; --md-inverse-on-surface: #FEEDEF; --md-scrim: rgba(34, 25, 27, 0.42);
 }
 html[data-sp-theme="dark"],
 html[data-sp-theme="dark"][data-sp-palette="sakura"] {
+  color-scheme: dark;
   --md-primary: #FFB1C4; --md-on-primary: #66002A; --md-primary-container: #901E44; --md-on-primary-container: #FFD9E1;
   --md-secondary: #E4BDC5; --md-on-secondary: #432930; --md-secondary-container: #5B3F46; --md-on-secondary-container: #FFD9E1;
   --md-tertiary: #EEBD92; --md-on-tertiary: #472A0A; --md-tertiary-container: #60401E; --md-on-tertiary-container: #FFDCBE;
@@ -126,6 +130,9 @@ html.sp-md3e-ready body {
   font-family: var(--md-font-plain) !important;
   font-size: 14px !important;
   line-height: 1.55 !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   transition: background-color 0.2s var(--md-ease-standard), color 0.2s var(--md-ease-standard);
 }
 html.sp-md3e-ready #wrapA,

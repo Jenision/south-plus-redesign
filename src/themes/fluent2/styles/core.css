@@ -29,16 +29,55 @@
 /* Integrated Win11 TitleBar */
 .fl-titlebar {
   position: sticky; top: 0; z-index: 860; height: 52px; padding: 0 16px;
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: 10px;
   background: var(--fl-acrylic); backdrop-filter: blur(28px) saturate(160%);
   border-bottom: 1px solid var(--fl-stroke);
 }
-.fl-brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14.5px; letter-spacing: -0.01em; flex-shrink: 0; }
+.fl-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; letter-spacing: -0.01em; flex-shrink: 0; }
+.fl-brand-sub { font-weight: 500; font-size: 12.5px; color: var(--fl-text-secondary); }
+.fl-title-sep { width: 1px; height: 16px; background: var(--fl-stroke-strong); margin: 0 2px; flex-shrink: 0; }
+.fl-route-label { font-size: 13px; font-weight: 600; color: var(--fl-text); white-space: nowrap; }
+.fl-kbd {
+  padding: 2px 6px; border-radius: 4px; font-family: var(--fl-font-mono); font-size: 10.5px; font-weight: 600;
+  background: var(--fl-subtle); color: var(--fl-text-secondary); border: 1px solid var(--fl-stroke); flex-shrink: 0;
+}
+.fl-user-chip {
+  height: 32px; padding: 0 10px 0 4px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600;
+  color: var(--fl-text); border: 1px solid transparent; transition: background-color 0.12s, border-color 0.12s;
+}
+.fl-user-chip:hover { background: var(--fl-subtle-hover); border-color: var(--fl-stroke); }
+.fl-user-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1px solid var(--fl-stroke-strong); flex-shrink: 0; }
+.fl-sp-pill {
+  padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600;
+  background: var(--fl-tint); color: var(--fl-accent); white-space: nowrap;
+}
+
+/* Win11 Duotone Icon Tiles */
+.fl-icon-sm { width: 16px; height: 16px; display: inline-block; flex-shrink: 0; }
+.fl-tone-tile {
+  width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid transparent;
+}
+.fl-tone-sm { width: 26px; height: 26px; border-radius: 6px; }
+.fl-tone-azure { background: rgba(15, 108, 189, 0.12); color: #0F6CBD; border-color: rgba(15, 108, 189, 0.16); }
+.fl-tone-teal { background: rgba(3, 131, 135, 0.12); color: #038387; border-color: rgba(3, 131, 135, 0.16); }
+.fl-tone-amber { background: rgba(217, 119, 6, 0.13); color: #C26B00; border-color: rgba(217, 119, 6, 0.18); }
+.fl-tone-indigo { background: rgba(79, 70, 229, 0.12); color: #4F46E5; border-color: rgba(79, 70, 229, 0.16); }
+.fl-tone-violet { background: rgba(147, 51, 234, 0.12); color: #8B2FC9; border-color: rgba(147, 51, 234, 0.16); }
+.fl-tone-emerald { background: rgba(16, 124, 16, 0.12); color: #107C10; border-color: rgba(16, 124, 16, 0.16); }
+html[data-fl-theme="dark"] .fl-tone-azure { background: rgba(71, 158, 245, 0.18); color: #62ABF5; }
+html[data-fl-theme="dark"] .fl-tone-teal { background: rgba(45, 212, 191, 0.18); color: #5EEAD4; }
+html[data-fl-theme="dark"] .fl-tone-amber { background: rgba(251, 191, 36, 0.18); color: #FCD34D; }
+html[data-fl-theme="dark"] .fl-tone-indigo { background: rgba(129, 140, 248, 0.18); color: #A5B4FC; }
+html[data-fl-theme="dark"] .fl-tone-violet { background: rgba(192, 132, 252, 0.18); color: #D8B4FE; }
+html[data-fl-theme="dark"] .fl-tone-emerald { background: rgba(74, 222, 128, 0.18); color: #86EFAC; }
 
 /* WinUI 3 AutoSuggestBox (Compound Bottom Border) */
-.fl-autosuggest-wrap { position: relative; flex: 1; max-width: 480px; margin: 0 auto; }
+.fl-autosuggest-wrap { position: relative; flex: 1; max-width: 460px; margin: 0 auto; }
 .fl-autosuggest {
-  height: 34px; padding: 0 12px; border-radius: 6px;
+  height: 34px; padding: 0 10px 0 12px; border-radius: 6px;
   display: flex; align-items: center; gap: 8px;
   background: var(--fl-layer); border: 1px solid var(--fl-stroke); border-bottom: 1.5px solid var(--fl-stroke-strong);
   transition: border-color 0.14s, background-color 0.14s;
@@ -60,10 +99,10 @@
 /* Body + WinUI 3 NavigationView */
 .fl-body { flex: 1; display: flex; min-width: 0; }
 .fl-nav {
-  position: sticky; top: 52px; height: calc(100vh - 52px); width: 248px; flex-shrink: 0;
+  position: sticky; top: 52px; height: calc(100vh - 52px); width: 244px; flex-shrink: 0;
   padding: 10px 8px 18px; overflow-y: auto;
   border-right: 1px solid var(--fl-stroke);
-  background: color-mix(in srgb, var(--fl-acrylic) 70%, transparent);
+  background: color-mix(in srgb, var(--fl-acrylic) 76%, transparent);
   display: flex; flex-direction: column; gap: 2px;
   transition: width 0.22s var(--fl-ease);
 }
@@ -74,14 +113,14 @@
 
 .fl-nav-item {
   position: relative; display: flex; align-items: center; gap: 11px;
-  height: 36px; padding: 0 11px; border-radius: 6px; border: none; background: transparent;
-  color: var(--fl-text); font-size: 13.5px; font-weight: 500; cursor: pointer; text-align: left; width: 100%;
+  height: 34px; padding: 0 11px; border-radius: 6px; border: none; background: transparent;
+  color: var(--fl-text); font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; width: 100%;
   transition: background-color 0.12s;
 }
 .fl-nav-item:hover { background: var(--fl-subtle-hover); }
-.fl-nav-item.is-active { background: var(--fl-subtle-hover); font-weight: 600; }
+.fl-nav-item.is-active { background: var(--fl-layer); box-shadow: 0 1px 2px rgba(0,0,0,0.04); font-weight: 600; }
 .fl-nav-item.is-active::before {
-  content: ""; position: absolute; left: 2px; top: 9px; bottom: 9px; width: 3px;
+  content: ""; position: absolute; left: 2px; top: 8px; bottom: 8px; width: 3px;
   border-radius: 99px; background: var(--fl-accent);
 }
 .fl-nav-heading { font-size: 11px; font-weight: 600; color: var(--fl-text-tertiary); padding: 10px 11px 4px; }
@@ -122,12 +161,12 @@ html[data-fl-density="compact"] .fl-main { padding: 12px 18px 52px; gap: 10px; }
   border-radius: 8px; padding: 16px 18px; box-shadow: var(--fl-shadow);
 }
 .fl-hero {
-  background: var(--fl-layer); border: 1px solid var(--fl-stroke); border-top-color: var(--fl-stroke-top);
-  border-radius: 10px; padding: 18px 22px; box-shadow: var(--fl-shadow);
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  background: var(--fl-hero-mesh); border: 1px solid var(--fl-stroke); border-top-color: var(--fl-stroke-top);
+  border-radius: 10px; padding: 20px 24px; box-shadow: var(--fl-shadow);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
 }
-.fl-hero-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
-.fl-hero-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--fl-text-secondary); }
+.fl-hero-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+.fl-hero-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--fl-text-secondary); }
 
 .fl-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 .fl-badge-primary, .fl-badge-accent { background: var(--fl-tint); color: var(--fl-accent); }

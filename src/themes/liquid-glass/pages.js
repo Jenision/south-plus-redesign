@@ -1,5 +1,5 @@
 import { el, qs, qsa, escapeHtml, htmlToLines } from '../../shared/dom.js';
-import { favorThread, toggleForumShortcut, loadExpandedFeedItems } from '../../shared/ajax.js';
+import { favorThread, toggleForumShortcut, createFeedsController } from '../../shared/ajax.js';
 import {
   extractIndexData,
   extractForumHeaderData,
@@ -76,7 +76,12 @@ function renderThreadRow(item) {
 
 export function renderIndexPage(mount, userCtx) {
   const data = extractIndexData();
-  const stats = [userCtx.statsToday && `今日 ${userCtx.statsToday}`, userCtx.statsYesterday && `昨日 ${userCtx.statsYesterday}`, userCtx.statsTotal, userCtx.onlineText].filter(Boolean);
+  const stats = [
+    userCtx.statsToday && `今日 ${userCtx.statsToday}`,
+    userCtx.statsYesterday && `昨日 ${userCtx.statsYesterday}`,
+    userCtx.statsMax && `最高日 ${userCtx.statsMax}`,
+    userCtx.statsTotal
+  ].filter(Boolean);
 
   mount.appendChild(el('section', { className: 'lg-hero' }, [
     el('div', {}, [
@@ -85,14 +90,14 @@ export function renderIndexPage(mount, userCtx) {
     ]),
     el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;' }, [
       el('a', { className: 'lg-btn lg-btn-sm lg-btn-primary', href: 'search2.php?orderway-postdate-asc-desc-newatc-1.html', html: `${icon('bolt')}<span>最新帖子</span>` }),
-      el('a', { className: 'lg-btn lg-btn-sm lg-btn-tinted', href: 'plugin.php?H_name-tasks.html', html: `${icon('task')}<span>社区任务</span>` }),
-      el('a', { className: 'lg-btn lg-btn-sm', href: 'job.php?action-sign.html', html: `${icon('check')}<span>标记已读</span>` })
+      el('a', { className: 'lg-btn lg-btn-sm lg-btn-tinted', href: 'job.php?action-sign.html', html: `${icon('check')}<span>标记已读</span>` }),
+      el('a', { className: 'lg-btn lg-btn-sm', href: 'plugin.php?H_name-tasks.html', html: `${icon('task')}<span>社区任务</span>` })
     ])
   ]));
 
   if (data.notices.length) {
     mount.appendChild(el('div', { className: 'lg-notice-strip' }, [
-      el('span', { html: icon('campaign') }),
+      el('span', { className: 'lg-notice-icon', html: icon('campaign') }),
       el('strong', { text: '站点公告' }),
       ...data.notices.map((n) => el('a', { href: n.href, text: n.text }))
     ]));
@@ -102,43 +107,47 @@ export function renderIndexPage(mount, userCtx) {
     const segBar = el('div', { className: 'lg-segmented' });
     const grid = el('div', { className: 'lg-feeds-grid' });
     let activeTab = 'all';
-    const expanded = new Map();
+    const selectTab = (tabId) => {
+      activeTab = tabId;
+      qsa('.lg-seg-btn', segBar).forEach((b) => b.classList.toggle('is-active', b.dataset.tabId === tabId));
+      renderFeeds();
+    };
     const renderFeeds = () => {
       grid.innerHTML = '';
       (activeTab === 'all' ? data.feeds : data.feeds.filter((f) => f.id === activeTab)).forEach((f) => {
-        const list = activeTab === 'all' ? f.initialItems : (expanded.get(f.id) || f.initialItems);
+        const list = feedsCtrl.getItems(f.id, activeTab === 'all' ? 5 : 15);
         grid.appendChild(el('div', { className: 'lg-feed-col' }, [
-          el('div', { style: 'display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13.5px;color:var(--lg-accent);margin-bottom:4px;' }, [
+          el('div', { className: 'lg-feed-head' }, [
             el('span', { text: f.title }),
-            el('a', { href: f.boardHref, text: '更多 →', style: 'font-size:12px;' })
+            activeTab !== 'all' ? el('a', { href: f.boardHref, text: '进入版块 ›', style: 'font-size:12px;color:var(--lg-accent);font-weight:600;' }) : null
           ]),
-          ...list.map((it) => el('a', { className: 'lg-feed-link', href: it.href, target: '_blank', title: it.title }, [
+          ...list.map((it, idx) => el('a', { className: 'lg-feed-link', href: it.href, target: '_blank', title: it.title }, [
+            el('span', { className: 'lg-feed-rank', text: String(idx + 1) }),
             el('span', { className: 'lg-feed-link-text', text: it.title }),
             it.meta ? el('span', { style: 'font-size:11px;color:var(--lg-text-secondary);flex-shrink:0;', text: it.meta }) : null
-          ]))
+          ])),
+          activeTab === 'all'
+            ? el('button', { type: 'button', className: 'lg-feed-more', html: `<span>展开更多</span>${icon('chevron_right')}`, onClick: () => selectTab(f.id) })
+            : null
         ]));
       });
     };
-    [{ id: 'all', title: '全部' }, ...data.feeds].forEach((t) => {
-      const btn = el('button', {
+    const feedsCtrl = createFeedsController(data.feeds, () => renderFeeds());
+    [{ id: 'all', title: '全部4栏' }, ...data.feeds].forEach((t) => {
+      segBar.appendChild(el('button', {
         type: 'button',
         className: `lg-seg-btn ${t.id === 'all' ? 'is-active' : ''}`,
+        dataset: { tabId: t.id },
         text: t.title,
-        onClick: async () => {
-          activeTab = t.id;
-          qsa('.lg-seg-btn', segBar).forEach((b) => b.classList.toggle('is-active', b === btn));
-          renderFeeds();
-          if (t.id !== 'all' && !expanded.has(t.id)) {
-            expanded.set(t.id, await loadExpandedFeedItems(t, 14));
-            if (activeTab === t.id) renderFeeds();
-          }
-        }
-      });
-      segBar.appendChild(btn);
+        onClick: () => selectTab(t.id)
+      }));
     });
     renderFeeds();
     mount.appendChild(el('section', { className: 'lg-card' }, [
-      el('div', { className: 'lg-toolbar-row', style: 'margin-bottom:12px;' }, [el('strong', { text: '实时动态', style: 'font-size:15.5px;' }), segBar]),
+      el('div', { className: 'lg-toolbar-row', style: 'margin-bottom:14px;' }, [
+        el('strong', { text: '实时动态聚合', style: 'font-size:15.5px;font-weight:700;' }),
+        segBar
+      ]),
       grid
     ]));
   }
@@ -421,6 +430,8 @@ export function renderReadPage(mount) {
         el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
           f.replyOrigA ? el('a', { className: 'lg-btn lg-btn-sm lg-btn-tinted', href: f.replyOrigA.getAttribute('href') || '#', html: `${icon('reply')}<span>回复</span>`, onClick: (e) => { if (/^javascript:/i.test(f.replyOrigA.getAttribute('href') || '')) { e.preventDefault(); f.replyOrigA.click(); } } }) : null,
           f.quoteOrigA ? el('a', { className: 'lg-btn lg-btn-sm', href: f.quoteOrigA.getAttribute('href') || '#', html: `${icon('quote')}<span>引用</span>` }) : null,
+          f.editHref ? el('a', { className: 'lg-btn lg-btn-sm lg-btn-tinted', href: f.editHref, html: `${icon('edit')}<span>编辑</span>` }) : null,
+          ...(f.bianjiActions || []).map((act) => el('a', { className: 'lg-btn lg-btn-sm', href: act.href, text: act.text })),
           f.favorOrigA ? el('button', { type: 'button', className: 'lg-btn lg-btn-sm', html: `${icon('bookmark')}<span>收藏</span>`, onClick: () => favorThread(data.tid, { onNotify: showToast }) }) : null
         ]),
         el('div', { style: 'display:flex;gap:6px;align-items:center;' }, [

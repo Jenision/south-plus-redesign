@@ -126,6 +126,9 @@ export function extractUserContext(doc = document, cacheBox = null) {
       if (tM) ctx.statsToday = tM[1];
       if (yM) ctx.statsYesterday = yM[1];
       if (mM) ctx.statsMax = mM[1];
+      if (thM) ctx.statsTopics = thM[1];
+      if (poM) ctx.statsPosts = poM[1];
+      if (memM) ctx.statsMembers = memM[1];
       if (thM && poM && memM) ctx.statsTotal = `主题 ${thM[1]} · 帖子 ${poM[1]} · 会员 ${memM[1]}`;
     }
   }
@@ -952,7 +955,21 @@ export function extractReadData(doc = document, ignoreSelector = '') {
     const showFace = qs('[id^="showface_"]', tbl);
     const floorText = qs('.tiptop a.s3', tbl)?.textContent.trim() || (isOP ? 'GF' : `B${idx}F`);
     const timeText = qs('.tiptop span.fl.gray', tbl)?.textContent.trim() || '';
-    const bianjiText = qs('.tiptop .bianji', tbl)?.textContent.trim() || '';
+    const bianjiEl = qs('.tiptop .bianji', tbl);
+    const editOrigA = qs('.tiptop .bianji a[href*="action-modify"], .tiptop a[id^="modify_"], a[href*="post.php?action-modify"]', tbl);
+    const editHref = editOrigA ? (editOrigA.getAttribute('href') || '') : '';
+    const bianjiActions = bianjiEl
+      ? qsa('a[href]', bianjiEl)
+        .filter((a) => a !== editOrigA)
+        .map((a) => ({ text: a.textContent.trim(), href: a.getAttribute('href') || '#', origA: a }))
+        .filter((a) => a.text)
+      : [];
+    let bianjiText = '';
+    if (bianjiEl) {
+      const clone = bianjiEl.cloneNode(true);
+      qsa('a', clone).forEach((a) => a.remove());
+      bianjiText = clone.textContent.replace(/[\s|｜]+/g, ' ').trim();
+    }
     const onlyAuthorHref = qs('.tiptop .fr a[href*="-uid-"]', tbl)?.getAttribute('href') || '';
     const peacemakers = qsa('.apeacemaker', tbl);
 
@@ -991,6 +1008,9 @@ export function extractReadData(doc = document, ignoreSelector = '') {
       floorText,
       timeText,
       bianjiText,
+      editHref,
+      editOrigA,
+      bianjiActions,
       onlyAuthorHref,
       peacemakers,
       contentBox,

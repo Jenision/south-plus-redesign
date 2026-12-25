@@ -1,11 +1,11 @@
 import { el, qs, qsa, escapeHtml, htmlToLines } from '../../shared/dom.js';
-import { favorThread, toggleForumShortcut, loadExpandedFeedItems } from '../../shared/ajax.js';
+import { favorThread, toggleForumShortcut, createFeedsController } from '../../shared/ajax.js';
 import {
   extractIndexData, extractForumHeaderData, extractThreadListData, extractThreadWallData,
   extractReadData, extractPostData, extractUserSpaceData, extractSettingsCenterData,
   extractTasksData, extractSearchResultsData, extractAuthData, extractRedirectData
 } from '../../shared/parsers.js';
-import { store, icon, brandLogoSvg, applyThemeAttrs, attachPivotInk } from './state.js';
+import { store, icon, brandLogoSvg, applyThemeAttrs, attachPivotInk, toneTile, formatMetric } from './state.js';
 import { showToast, Lightbox, renderPagination, openPopoverNear, closeAllPopovers } from './overlays.js';
 
 const SHELL_SEL = '#sp-fl2-shell';
@@ -25,7 +25,7 @@ function renderBoardCard(b) {
           b.descHtml ? el('div', { className: 'fl-board-desc', html: b.descHtml }) : null
         ])
       ]),
-      b.todayCount ? el('span', { className: 'fl-badge fl-badge-primary', text: `+${b.todayCount}` }) : null
+      b.todayCount ? el('span', { className: 'fl-badge fl-badge-primary', text: `今日 +${b.todayCount}` }) : null
     ]),
     subs.length ? el('div', { className: 'fl-sub-wrap' }, subs.map((s) => el('a', { className: 'fl-sub-chip', href: s.href, text: s.name }))) : null,
     (b.statsText || b.lastTitle || b.authOnly) ? el('div', { className: 'fl-board-foot' }, [
@@ -64,24 +64,42 @@ function renderThreadRow(item) {
 
 export function renderIndexPage(mount, userCtx) {
   const data = extractIndexData();
-  const stats = [userCtx.statsToday && `今日 ${userCtx.statsToday}`, userCtx.statsYesterday && `昨日 ${userCtx.statsYesterday}`, userCtx.statsTotal, userCtx.onlineText].filter(Boolean);
 
   mount.appendChild(el('section', { className: 'fl-hero fl-reveal' }, [
     el('div', {}, [
-      el('h1', { className: 'fl-hero-title', text: '南+ South Plus' }),
-      el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;' }, stats.map((s) => el('span', { className: 'fl-badge fl-badge-neutral', text: s })))
+      el('h1', { className: 'fl-hero-title', text: userCtx.loggedIn ? `欢迎回来，${userCtx.username}` : '欢迎来到 南+ South Plus' }),
+      el('p', { className: 'fl-hero-sub', text: userCtx.onlineText ? `Microsoft Fluent 2 现代社区工作台 · ${userCtx.onlineText}` : 'Microsoft Fluent 2 现代社区工作台' })
     ]),
     el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;' }, [
       el('a', { className: 'fl-btn fl-btn-accent', href: 'search2.php?orderway-postdate-asc-desc-newatc-1.html', html: `${icon('bolt')}<span>最新帖子</span>` }),
-      el('a', { className: 'fl-btn', href: 'plugin.php?H_name-tasks.html', html: `${icon('task')}<span>社区任务</span>` }),
-      el('a', { className: 'fl-btn', href: 'job.php?action-sign.html', html: `${icon('check')}<span>标记已读</span>` })
+      el('a', { className: 'fl-btn', href: 'job.php?action-sign.html', html: `${icon('check')}<span>标记已读</span>` }),
+      el('a', { className: 'fl-btn', href: 'plugin.php?H_name-tasks.html', html: `${icon('task')}<span>社区任务</span>` })
     ])
   ]));
+
+  const kpis = [
+    { label: '今日发帖', val: userCtx.statsToday, icon: 'bolt', tone: 'azure' },
+    { label: '昨日发帖', val: userCtx.statsYesterday, icon: 'history', tone: 'teal' },
+    { label: '最高日', val: userCtx.statsMax, icon: 'star', tone: 'amber' },
+    { label: '总主题', val: userCtx.statsTopics, icon: 'list', tone: 'indigo' },
+    { label: '总帖子', val: userCtx.statsPosts, icon: 'forum', tone: 'violet' },
+    { label: '注册会员', val: userCtx.statsMembers, icon: 'person', tone: 'emerald' }
+  ].filter((k) => Boolean(k.val));
+
+  if (kpis.length) {
+    mount.appendChild(el('section', { className: 'fl-kpi-grid', 'aria-label': '社区数据概览' }, kpis.map((k) => el('div', { className: 'fl-kpi-card fl-reveal' }, [
+      toneTile(k.icon, k.tone),
+      el('div', { className: 'fl-kpi-body' }, [
+        el('span', { className: 'fl-kpi-label', text: k.label }),
+        el('span', { className: 'fl-kpi-val', text: formatMetric(k.val) })
+      ])
+    ]))));
+  }
 
   if (data.notices.length) {
     mount.appendChild(el('div', { className: 'fl-infobar' }, [
       el('span', { html: icon('campaign'), style: 'color:var(--fl-accent);display:inline-flex;' }),
-      el('strong', { text: '公告' }),
+      el('strong', { text: '站点公告' }),
       ...data.notices.map((n) => el('a', { href: n.href, text: n.text }))
     ]));
   }
@@ -90,17 +108,28 @@ export function renderIndexPage(mount, userCtx) {
     const pivot = el('div', { className: 'fl-pivot' }, [el('span', { className: 'fl-pivot-ink' })]);
     const grid = el('div', { className: 'fl-feeds-grid' });
     let activeTab = 'all';
-    const expanded = new Map();
+    const syncInk = attachPivotInk(pivot);
+
+    const selectTab = (tabId) => {
+      activeTab = tabId;
+      qsa('.fl-pivot-tab', pivot).forEach((b) => b.classList.toggle('is-active', b.dataset.tabId === tabId));
+      syncInk();
+      renderFeeds();
+    };
+
     const renderFeeds = () => {
       grid.innerHTML = '';
       (activeTab === 'all' ? data.feeds : data.feeds.filter((f) => f.id === activeTab)).forEach((f) => {
-        const list = activeTab === 'all' ? f.initialItems : (expanded.get(f.id) || f.initialItems);
+        const list = feedsCtrl.getItems(f.id, activeTab === 'all' ? 5 : 15);
         grid.appendChild(el('div', { className: 'fl-feed-col' }, [
-          el('div', { style: 'display:flex;justify-content:space-between;font-weight:700;font-size:13px;color:var(--fl-accent);margin-bottom:4px;' }, [
+          el('div', { className: 'fl-feed-head' }, [
             el('span', { text: f.title }),
-            el('a', { href: f.boardHref, text: '更多 →', style: 'font-size:12px;' })
+            activeTab === 'all'
+              ? el('button', { type: 'button', className: 'fl-feed-more-btn', text: '更多', onClick: () => selectTab(f.id) })
+              : el('a', { href: f.boardHref, className: 'fl-feed-more-btn', text: '进入版块 ›' })
           ]),
-          ...list.map((it) => el('a', { className: 'fl-feed-link', href: it.href, target: '_blank', title: it.title }, [
+          ...list.map((it, idx) => el('a', { className: 'fl-feed-link', href: it.href, target: '_blank', title: it.title }, [
+            el('span', { className: 'fl-feed-rank', text: String(idx + 1) }),
             el('span', { className: 'fl-feed-link-text', text: it.title }),
             it.meta ? el('span', { style: 'font-size:11px;color:var(--fl-text-secondary);flex-shrink:0;', text: it.meta }) : null
           ]))
@@ -108,33 +137,29 @@ export function renderIndexPage(mount, userCtx) {
       });
     };
 
-    const syncInk = attachPivotInk(pivot);
-    [{ id: 'all', title: '全部动态' }, ...data.feeds].forEach((t) => {
-      const btn = el('button', {
+    const feedsCtrl = createFeedsController(data.feeds, () => renderFeeds());
+    [{ id: 'all', title: '四栏总览' }, ...data.feeds].forEach((t) => {
+      pivot.appendChild(el('button', {
         type: 'button',
         className: `fl-pivot-tab ${t.id === 'all' ? 'is-active' : ''}`,
+        dataset: { tabId: t.id },
         text: t.title,
-        onClick: async () => {
-          activeTab = t.id;
-          qsa('.fl-pivot-tab', pivot).forEach((b) => b.classList.toggle('is-active', b === btn));
-          syncInk();
-          renderFeeds();
-          if (t.id !== 'all' && !expanded.has(t.id)) {
-            expanded.set(t.id, await loadExpandedFeedItems(t, 14));
-            if (activeTab === t.id) renderFeeds();
-          }
-        }
-      });
-      pivot.appendChild(btn);
+        onClick: () => selectTab(t.id)
+      }));
     });
     renderFeeds();
     mount.appendChild(el('section', { className: 'fl-card' }, [pivot, grid]));
   }
 
-  data.categories.forEach((cat) => {
+  const catTones = ['azure', 'teal', 'indigo', 'violet', 'emerald', 'amber'];
+  data.categories.forEach((cat, idx) => {
     const exp = el('section', { className: 'fl-expander' }, [
       el('button', { type: 'button', className: 'fl-expander-head', onClick: () => exp.classList.toggle('is-collapsed') }, [
-        el('span', { text: `${cat.title} (${cat.boards.length})` }),
+        el('span', { style: 'display:inline-flex;align-items:center;gap:9px;' }, [
+          toneTile('grid', catTones[idx % catTones.length], 'fl-tone-sm'),
+          el('span', { text: cat.title }),
+          el('span', { className: 'fl-badge fl-badge-neutral', text: String(cat.boards.length) })
+        ]),
         el('span', { className: 'fl-expander-chev', html: icon('chevron_down') })
       ]),
       el('div', { className: 'fl-expander-body' }, [el('div', { className: 'fl-board-grid' }, cat.boards.map(renderBoardCard))])
@@ -144,7 +169,7 @@ export function renderIndexPage(mount, userCtx) {
 
   if (data.friendLinks.length) {
     mount.appendChild(el('section', { className: 'fl-card' }, [
-      el('div', { text: '友情链接', style: 'font-weight:700;margin-bottom:8px;' }),
+      el('div', { text: '友情链接', style: 'font-weight:600;margin-bottom:8px;' }),
       el('div', { className: 'fl-sub-wrap' }, data.friendLinks.map((f) => el('a', { className: 'fl-sub-chip', href: f.href, target: '_blank', rel: 'noopener', text: f.name })))
     ]));
   }
@@ -407,6 +432,8 @@ export function renderReadPage(mount) {
         el('div', { style: 'display:flex;gap:5px;flex-wrap:wrap;' }, [
           f.replyOrigA ? el('a', { className: 'fl-btn', href: f.replyOrigA.getAttribute('href') || '#', html: `${icon('reply')}<span>回复</span>`, onClick: (e) => { if (/^javascript:/i.test(f.replyOrigA.getAttribute('href') || '')) { e.preventDefault(); f.replyOrigA.click(); } } }) : null,
           f.quoteOrigA ? el('a', { className: 'fl-btn fl-btn-subtle', href: f.quoteOrigA.getAttribute('href') || '#', html: `${icon('quote')}<span>引用</span>` }) : null,
+          f.editHref ? el('a', { className: 'fl-btn', href: f.editHref, html: `${icon('edit')}<span>编辑</span>` }) : null,
+          ...(f.bianjiActions || []).map((act) => el('a', { className: 'fl-btn fl-btn-subtle', href: act.href, text: act.text })),
           f.favorOrigA ? el('button', { type: 'button', className: 'fl-btn fl-btn-subtle', html: `${icon('bookmark')}<span>收藏</span>`, onClick: () => favorThread(data.tid, { onNotify: showToast }) }) : null
         ]),
         el('div', { style: 'display:flex;gap:5px;align-items:center;' }, [

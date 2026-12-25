@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { detectRoute } from '../src/shared/route.js';
 import { migrateLegacyPrefs } from '../src/shared/store.js';
 import { parseFidFromHref, parseTidFromHref, escapeHtml } from '../src/shared/dom.js';
-import { parseAjaxText } from '../src/shared/ajax.js';
-import { parseSmartTitle, extractPagination } from '../src/shared/parsers.js';
+import { parseAjaxText, parseDocumentWriteFeed } from '../src/shared/ajax.js';
+import { parseSmartTitle, extractPagination, extractReadData } from '../src/shared/parsers.js';
 import { computeSnellDeflection } from '../src/themes/liquid-glass/optics.js';
 
 function makeMockDoc(selectors = {}, bodyText = '', title = '') {
@@ -166,5 +166,53 @@ test('extractPagination ignores breadcrumb and post-body containers on single-pa
   };
   assert.equal(extractPagination(fakeRoot), null);
 });
+
+test('parseDocumentWriteFeed extracts full untruncated feed links from new.php output', () => {
+  const sample = [
+    `document.write("● <a href='//south-plus.net/read.php?tid=3038569' target='_blank'>完整标题测试一</a> <br>");`,
+    `document.write("• <a href=read.php?tid-3038566.html target=_blank>无引号链接标题二</a><br>");`,
+    `document.write("• <a href=\\"read.php?tid-3038560.html\\" target=\\"_blank\\">转义引号标题三</a><br>");`
+  ].join('\n');
+  const items = parseDocumentWriteFeed(sample);
+  assert.equal(items.length, 3);
+  assert.equal(items[0].title, '完整标题测试一');
+  assert.equal(items[1].href, 'read.php?tid-3038566.html');
+  assert.equal(items[2].title, '转义引号标题三');
+});
+
+test('extractReadData preserves clickable editHref from .tiptop .bianji', () => {
+  const editA = {
+    textContent: '编辑',
+    getAttribute: (k) => (k === 'href' ? 'post.php?action-modify-fid-9-tid-3023443-pid-tpc-article-0.html' : null)
+  };
+  const bianjiEl = {
+    textContent: '| 编辑',
+    cloneNode: () => ({ textContent: '| ', querySelectorAll: () => [] }),
+    querySelectorAll: (sel) => (sel === 'a[href]' ? [editA] : [])
+  };
+  const contentBox = { querySelectorAll: () => [] };
+  const tpcContent = { id: 'read_tpc', parentElement: contentBox };
+  const tbl = {
+    parentElement: null,
+    querySelector: (sel) => {
+      if (sel.includes('[id^="read_"]')) return tpcContent;
+      if (sel.includes('action-modify')) return editA;
+      if (sel === '.tiptop .bianji') return bianjiEl;
+      if (sel === '#td_tpc .tpc_content') return contentBox;
+      return null;
+    },
+    querySelectorAll: () => []
+  };
+  const fakeDoc = {
+    title: '测试帖子 - 南+',
+    querySelector: (sel) => (sel === '#subject_tpc' ? { textContent: '测试帖子' } : null),
+    querySelectorAll: (sel) => (sel === 'table.js-post' ? [tbl] : [])
+  };
+  const res = extractReadData(fakeDoc);
+  assert.equal(res.floors.length, 1);
+  assert.equal(res.floors[0].editHref, 'post.php?action-modify-fid-9-tid-3023443-pid-tpc-article-0.html');
+  assert.equal(res.floors[0].bianjiText, '');
+});
+
 
 

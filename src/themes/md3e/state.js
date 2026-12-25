@@ -29,6 +29,13 @@ export const userProfileCache = createCacheBox('sp_shared_user_profile_v1');
 
 export const icon = (name, cls = 'm3-icon') => renderIcon24(name, cls);
 
+export const BRAND_LOGO_SVG = `<svg class="m3-brand-svg" viewBox="0 0 32 32" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="2" y="2" width="28" height="28" rx="10" fill="var(--md-primary)"/>
+  <path d="M16 7.2L17.9 12.1L22.8 14L17.9 15.9L16 20.8L14.1 15.9L9.2 14L14.1 12.1L16 7.2Z" fill="var(--md-on-primary)"/>
+  <circle cx="22.5" cy="22.5" r="4.8" fill="var(--md-tertiary-container)"/>
+  <path d="M22.5 20.2V24.8M20.2 22.5H24.8" stroke="var(--md-on-tertiary-container)" stroke-width="1.9" stroke-linecap="round"/>
+</svg>`;
+
 export function applyThemeAttrs() {
   const html = document.documentElement;
   if (!html) return;

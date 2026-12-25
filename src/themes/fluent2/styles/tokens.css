@@ -1,36 +1,40 @@
 /* Microsoft Fluent 2 (Windows 11 Bloom Mica / WinUI 3) Tokens + Anti-FOUC */
 :root {
-  --fl-font: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --fl-font: "Segoe UI Variable", "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", system-ui, sans-serif;
   --fl-font-mono: "Cascadia Code", ui-monospace, Consolas, monospace;
   --fl-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
-  --fl-content-max: 1200px;
+  --fl-content-max: 1240px;
   --fl-post-size: 14.5px;
 }
 
 /* WinUI 3 Neutral Layering */
 html[data-fl-theme="light"] {
+  color-scheme: light;
   --fl-text: #1B1B1B; --fl-text-secondary: #5C5C5C; --fl-text-tertiary: #7A7A7A;
-  --fl-layer: rgba(255, 255, 255, 0.78); --fl-layer-solid: #FFFFFF; --fl-layer-hover: rgba(255, 255, 255, 0.94);
-  --fl-acrylic: rgba(249, 250, 252, 0.84); --fl-subtle: rgba(0, 0, 0, 0.042); --fl-subtle-hover: rgba(0, 0, 0, 0.068);
-  --fl-stroke: rgba(0, 0, 0, 0.085); --fl-stroke-top: rgba(255, 255, 255, 0.90); --fl-stroke-strong: rgba(0, 0, 0, 0.18);
-  --fl-shadow: 0 2px 6px rgba(0, 0, 0, 0.045), 0 8px 24px rgba(0, 0, 0, 0.055);
+  --fl-layer: rgba(255, 255, 255, 0.88); --fl-layer-solid: #FFFFFF; --fl-layer-hover: rgba(255, 255, 255, 0.97);
+  --fl-acrylic: rgba(249, 250, 252, 0.86); --fl-subtle: rgba(15, 23, 42, 0.038); --fl-subtle-hover: rgba(15, 23, 42, 0.068);
+  --fl-stroke: rgba(0, 0, 0, 0.075); --fl-stroke-top: rgba(255, 255, 255, 0.94); --fl-stroke-strong: rgba(0, 0, 0, 0.16);
+  --fl-shadow: 0 2px 6px rgba(0, 0, 0, 0.038), 0 8px 22px rgba(15, 23, 42, 0.045);
   --fl-flyout-shadow: 0 14px 36px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
   --fl-scrim: rgba(0, 0, 0, 0.28);
+  --fl-hero-mesh: linear-gradient(120deg, rgba(15, 108, 189, 0.075) 0%, rgba(0, 183, 195, 0.045) 52%, rgba(135, 100, 184, 0.055) 100%), rgba(255, 255, 255, 0.86);
 }
 html[data-fl-theme="dark"] {
+  color-scheme: dark;
   --fl-text: #F5F5F5; --fl-text-secondary: #B8B8C0; --fl-text-tertiary: #8A8A94;
-  --fl-layer: rgba(36, 39, 46, 0.74); --fl-layer-solid: #262930; --fl-layer-hover: rgba(46, 50, 58, 0.86);
-  --fl-acrylic: rgba(30, 32, 38, 0.84); --fl-subtle: rgba(255, 255, 255, 0.06); --fl-subtle-hover: rgba(255, 255, 255, 0.10);
+  --fl-layer: rgba(36, 39, 46, 0.78); --fl-layer-solid: #262930; --fl-layer-hover: rgba(46, 50, 58, 0.90);
+  --fl-acrylic: rgba(30, 32, 38, 0.86); --fl-subtle: rgba(255, 255, 255, 0.06); --fl-subtle-hover: rgba(255, 255, 255, 0.10);
   --fl-stroke: rgba(255, 255, 255, 0.09); --fl-stroke-top: rgba(255, 255, 255, 0.15); --fl-stroke-strong: rgba(255, 255, 255, 0.22);
   --fl-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 10px 26px rgba(0, 0, 0, 0.28);
   --fl-flyout-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.28);
   --fl-scrim: rgba(0, 0, 0, 0.56);
+  --fl-hero-mesh: linear-gradient(120deg, rgba(71, 158, 245, 0.14) 0%, rgba(0, 183, 195, 0.08) 52%, rgba(168, 85, 247, 0.10) 100%), rgba(36, 39, 46, 0.82);
 }
 
 /* 5 Win11 Bloom Mica Accents */
 html[data-fl-theme="light"], html[data-fl-theme="light"][data-fl-accent="blue"] {
-  --fl-accent: #0F6CBD; --fl-accent-fg: #FFFFFF; --fl-tint: #EBF4FC; --fl-logo-1: #479EF5; --fl-logo-2: #0F6CBD; --fl-logo-3: #115EA3;
-  --fl-canvas: #EEF2F8; --fl-bloom-1: rgba(15, 108, 189, 0.15); --fl-bloom-2: rgba(0, 178, 196, 0.10); --fl-bloom-3: rgba(124, 58, 237, 0.08);
+  --fl-accent: #0F6CBD; --fl-accent-fg: #FFFFFF; --fl-tint: #EBF4FC; --fl-logo-1: #3CC5FF; --fl-logo-2: #0F6CBD; --fl-logo-3: #2B3BA6;
+  --fl-canvas: #EDF2F8; --fl-bloom-1: rgba(15, 108, 189, 0.15); --fl-bloom-2: rgba(0, 183, 195, 0.11); --fl-bloom-3: rgba(135, 100, 184, 0.09);
 }
 html[data-fl-theme="dark"], html[data-fl-theme="dark"][data-fl-accent="blue"] {
   --fl-accent: #479EF5; --fl-accent-fg: #07192C; --fl-tint: rgba(71, 158, 245, 0.18); --fl-logo-1: #62ABF5; --fl-logo-2: #479EF5; --fl-logo-3: #2886DE;
@@ -79,6 +83,7 @@ html.fl2-ready body {
   opacity: 1 !important; margin: 0 !important; padding: 0 !important;
   background: var(--fl-canvas) !important; color: var(--fl-text) !important;
   font-family: var(--fl-font) !important; font-size: 14px !important; line-height: 1.55 !important;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
 }
 html.fl2-ready #wrapA,
 html.fl2-ready #footer,

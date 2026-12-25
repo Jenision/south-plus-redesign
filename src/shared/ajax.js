@@ -19,10 +19,27 @@ export function parseAjaxText(raw) {
   return body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+export function toSameOriginUrl(relOrAbs) {
+  if (!relOrAbs) return '';
+  try {
+    const hasHttpLoc = typeof location !== 'undefined' && /^https?:$/i.test(location.protocol);
+    const base = hasHttpLoc
+      ? `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`
+      : 'https://south-plus.net/';
+    const u = new URL(relOrAbs, base);
+    if (hasHttpLoc && u.origin !== location.origin) {
+      return `${location.origin}${u.pathname}${u.search}${u.hash}`;
+    }
+    return u.href;
+  } catch (_) {
+    return relOrAbs;
+  }
+}
+
 export async function favorThread(tid, { onNotify, onDone } = {}) {
   if (!tid) return false;
   const verify = getVerifyHash();
-  const url = `pw_ajax.php?action=favor&tid=${encodeURIComponent(tid)}${verify ? `&verify=${encodeURIComponent(verify)}` : ''}&nowtime=${Date.now()}`;
+  const url = toSameOriginUrl(`pw_ajax.php?action=favor&tid=${encodeURIComponent(tid)}${verify ? `&verify=${encodeURIComponent(verify)}` : ''}&nowtime=${Date.now()}`);
   try {
     const res = await fetch(url, { credentials: 'include' });
     const txt = parseAjaxText(await res.text());
@@ -57,7 +74,7 @@ export async function toggleForumShortcut(fid, origAnchor, { onNotify, onDone } 
   }
   if (!fid) return false;
   const verify = getVerifyHash();
-  const url = `pw_ajax.php?action=shortcut&fid=${encodeURIComponent(fid)}${verify ? `&verify=${encodeURIComponent(verify)}` : ''}&nowtime=${Date.now()}`;
+  const url = toSameOriginUrl(`pw_ajax.php?action=shortcut&fid=${encodeURIComponent(fid)}${verify ? `&verify=${encodeURIComponent(verify)}` : ''}&nowtime=${Date.now()}`);
   try {
     const res = await fetch(url, { credentials: 'include' });
     const txt = parseAjaxText(await res.text());
@@ -74,6 +91,34 @@ function cleanFeedTitle(txt) {
   return String(txt || '').replace(/^[\s●•·]+/, '').trim();
 }
 
+export function parseDocumentWriteFeed(scriptText) {
+  const items = [];
+  const seen = new Set();
+  const normalized = String(scriptText || '').replace(/\\(["'])/g, '$1');
+  const tmp = typeof document !== 'undefined' ? document.createElement('div') : null;
+  for (const m of normalized.matchAll(/<a\s+[^>]*href=(?:['"]([^'"]+)['"]|([^\s>]+))[^>]*>([\s\S]*?)<\/a>/gi)) {
+    const href = m[1] || m[2] || '';
+    const raw = m[3] || '';
+    const title = cleanFeedTitle(tmp ? ((tmp.innerHTML = raw), tmp.textContent) : raw.replace(/<[^>]+>/g, ''));
+    if (!title || !href) continue;
+    const key = parseTidFromHref(href) || href;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push({ title, href, meta: '' });
+  }
+  return items;
+}
+
+const FEEDS_CACHE_KEY = 'sp_shared_feeds_v2';
+
+function writeFeedsSessionCache(mapObj) {
+  try {
+    sessionStorage.setItem(FEEDS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: mapObj }));
+  } catch (_) {
+    /* ignore */
+  }
+}
+
 export async function loadExpandedFeedItems(feedState, maxCount = 16) {
   const merged = [];
   const byKey = new Map();
@@ -85,42 +130,35 @@ export async function loadExpandedFeedItems(feedState, maxCount = 16) {
       const entry = { title: item.title, href: item.href, meta: item.meta || '' };
       byKey.set(key, entry);
       merged.push(entry);
-    } else {
-      if (/\.\.$/.test(existing.title) && item.title.length > existing.title.length && !/\.\.$/.test(item.title)) {
-        existing.title = item.title;
-      }
-      if (!existing.meta && item.meta) existing.meta = item.meta;
+    } else if (/\.\.$/.test(existing.title) && item.title.length > existing.title.length && !/\.\.$/.test(item.title)) {
+      existing.title = item.title;
     }
   };
 
-  (feedState.initialItems || []).forEach(upsert);
-
   try {
     if (feedState.scriptSrc) {
-      const expandedSrc = feedState.scriptSrc
-        .replace(/num=\d+/i, `num=${maxCount}`)
-        .replace(/length=\d+/i, 'length=96');
+      const expandedSrc = toSameOriginUrl(
+        feedState.scriptSrc
+          .replace(/num=\d+/i, `num=${maxCount}`)
+          .replace(/length=\d+/i, 'length=96')
+      );
       const res = await fetch(expandedSrc, { credentials: 'include' });
       if (res.ok) {
-        const text = await res.text();
-        const tmp = document.createElement('div');
-        for (const m of text.matchAll(/<a\s+[^>]*href=['"]([^'"]+)['"][^>]*>([\s\S]*?)<\/a>/gi)) {
-          tmp.innerHTML = m[2];
-          const t = cleanFeedTitle(tmp.textContent);
-          if (t) upsert({ title: t, href: m[1], meta: '' });
-        }
+        parseDocumentWriteFeed(await res.text()).forEach(upsert);
       }
     }
   } catch (_) {
     /* ignore */
   }
 
-  try {
-    if (merged.length < maxCount && feedState.boardHref) {
-      const res = await fetch(feedState.boardHref, { credentials: 'include' });
+  // Only merge initial truncated items for entries not already fetched in full
+  (feedState.initialItems || []).forEach(upsert);
+
+  if (merged.length < 8 && feedState.boardHref) {
+    try {
+      const res = await fetch(toSameOriginUrl(feedState.boardHref), { credentials: 'include' });
       if (res.ok) {
-        const html = await res.text();
-        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
         const rows = qsa('#ajaxtable tr', doc);
         let inNormal = !rows.some((r) => r.classList.contains('tr2') && /普通主题/.test(r.textContent));
         for (const tr of rows) {
@@ -143,10 +181,80 @@ export async function loadExpandedFeedItems(feedState, maxCount = 16) {
           if (merged.length >= maxCount) break;
         }
       }
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  return merged.slice(0, maxCount);
+}
+
+/**
+ * Hydrates all 4 homepage feeds from sessionStorage immediately and prefetches
+ * all expanded new.php endpoints in parallel on mount so tab switches never jump.
+ */
+const FEEDS_CACHE_TTL = 5 * 60 * 1000;
+const FEEDS_REVALIDATE_MS = 30 * 1000;
+
+export function createFeedsController(feeds, onChange) {
+  let cachedTs = 0;
+  let cached = {};
+  try {
+    const raw = sessionStorage.getItem(FEEDS_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && (Date.now() - parsed.ts) < FEEDS_CACHE_TTL && parsed.data) {
+        cachedTs = parsed.ts;
+        cached = parsed.data;
+      }
     }
   } catch (_) {
     /* ignore */
   }
 
-  return merged.slice(0, maxCount);
+  const itemsById = new Map();
+  const readyIds = new Set();
+
+  feeds.forEach((f) => {
+    if (Array.isArray(cached[f.id]) && cached[f.id].length >= 6) {
+      itemsById.set(f.id, cached[f.id]);
+      readyIds.add(f.id);
+    } else {
+      itemsById.set(f.id, f.initialItems || []);
+    }
+  });
+
+  const prefetchTargets = (targets) => {
+    if (!targets.length) return;
+    Promise.all(targets.map(async (f) => {
+      const full = await loadExpandedFeedItems(f, 16);
+      if (full.length) {
+        itemsById.set(f.id, full);
+        readyIds.add(f.id);
+      }
+    })).then(() => {
+      const snap = {};
+      itemsById.forEach((val, key) => { if (readyIds.has(key)) snap[key] = val; });
+      if (Object.keys(snap).length) writeFeedsSessionCache(snap);
+      onChange?.();
+    }).catch(() => {});
+  };
+
+  const coldTargets = feeds.filter((f) => !readyIds.has(f.id) && f.scriptSrc);
+  if (coldTargets.length) {
+    prefetchTargets(coldTargets);
+  } else if (Date.now() - cachedTs > FEEDS_REVALIDATE_MS) {
+    // Stale-while-revalidate: keep full cached items visible immediately, refresh silently
+    prefetchTargets(feeds.filter((f) => f.scriptSrc));
+  }
+
+  return {
+    getItems(feedId, overviewLimit = 5) {
+      const list = itemsById.get(feedId) || [];
+      return overviewLimit > 0 ? list.slice(0, overviewLimit) : list;
+    },
+    isReady(feedId) {
+      return readyIds.has(feedId);
+    }
+  };
 }

@@ -1,5 +1,5 @@
 import { el, qs, qsa, escapeHtml, htmlToLines } from '../../shared/dom.js';
-import { favorThread, toggleForumShortcut, loadExpandedFeedItems } from '../../shared/ajax.js';
+import { favorThread, toggleForumShortcut, createFeedsController } from '../../shared/ajax.js';
 import {
   extractIndexData,
   extractForumHeaderData,
@@ -91,14 +91,14 @@ export function renderIndexPage(mount, userCtx) {
   mount.appendChild(el('section', { className: 'm3-hero' }, [
     el('div', {}, [
       el('h1', { className: 'm3-hero-title', text: '南+ South Plus' }),
-      el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;' }, statPills.map((s) =>
+      el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;' }, statPills.map((s) =>
         el('span', { className: 'm3-badge m3-badge-neutral', text: s })
       ))
     ]),
     el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;' }, [
       el('a', { className: 'm3-btn m3-btn-sm m3-btn-filled', href: 'search2.php?orderway-postdate-asc-desc-newatc-1.html', html: `${icon('bolt')}<span>最新帖子</span>` }),
-      el('a', { className: 'm3-btn m3-btn-sm m3-btn-tonal', href: 'plugin.php?H_name-tasks.html', html: `${icon('task')}<span>社区任务</span>` }),
-      el('a', { className: 'm3-btn m3-btn-sm m3-btn-outlined', href: 'job.php?action-sign.html', html: `${icon('check')}<span>标记已读</span>` })
+      el('a', { className: 'm3-btn m3-btn-sm m3-btn-tonal', href: 'job.php?action-sign.html', html: `${icon('check')}<span>标记已读</span>` }),
+      el('a', { className: 'm3-btn m3-btn-sm m3-btn-outlined', href: 'plugin.php?H_name-tasks.html', html: `${icon('task')}<span>社区任务</span>` })
     ])
   ]));
 
@@ -114,50 +114,50 @@ export function renderIndexPage(mount, userCtx) {
     const segBar = el('div', { className: 'm3-segmented' });
     const feedGrid = el('div', { className: 'm3-feeds-grid' });
     let activeTab = 'all';
-    const expandedCache = new Map();
+
+    const selectTab = (id) => {
+      activeTab = id;
+      qsa('.m3-seg-btn', segBar).forEach((b) => b.classList.toggle('is-active', b.dataset.tabId === id));
+      renderFeeds();
+    };
+
+    const feedCtrl = createFeedsController(data.feeds, () => renderFeeds());
 
     const renderFeeds = () => {
       feedGrid.innerHTML = '';
       const visible = activeTab === 'all' ? data.feeds : data.feeds.filter((f) => f.id === activeTab);
       visible.forEach((f) => {
-        const items = activeTab === 'all' ? f.initialItems : (expandedCache.get(f.id) || f.initialItems);
+        const items = feedCtrl.getItems(f.id, activeTab === 'all' ? 5 : 16);
         feedGrid.appendChild(el('div', { className: 'm3-feed-col' }, [
           el('div', { className: 'm3-feed-col-title' }, [
             el('span', { text: f.title }),
-            el('a', { href: f.boardHref, text: '更多 →', style: 'font-size:12px;font-weight:600;' })
+            activeTab !== 'all' ? el('a', { href: f.boardHref, text: '进入版块 →', style: 'font-size:12px;font-weight:600;' }) : null
           ]),
-          ...items.map((it) => el('a', { className: 'm3-feed-link', href: it.href, target: '_blank', title: it.title }, [
-            el('span', { className: 'm3-feed-link-text', text: it.title }),
-            it.meta ? el('span', { style: 'font-size:11px;color:var(--md-on-surface-variant);flex-shrink:0;', text: it.meta }) : null
-          ]))
+          ...items.map((it, idx) => el('a', { className: 'm3-feed-link', href: it.href, target: '_blank', title: it.title }, [
+            el('span', { className: 'm3-feed-rank', text: String(idx + 1) }),
+            el('span', { className: 'm3-feed-link-text', text: it.title })
+          ])),
+          activeTab === 'all' ? el('div', { className: 'm3-feed-more' }, [
+            el('button', { type: 'button', className: 'm3-feed-more-btn', text: '展开更多 ›', onClick: () => selectTab(f.id) })
+          ]) : null
         ]));
       });
     };
 
-    const tabs = [{ id: 'all', title: '全部动态' }, ...data.feeds];
-    tabs.forEach((t) => {
-      const btn = el('button', {
+    [{ id: 'all', title: '全部看板' }, ...data.feeds].forEach((t) => {
+      segBar.appendChild(el('button', {
         type: 'button',
         className: `m3-seg-btn ${t.id === 'all' ? 'is-active' : ''}`,
+        dataset: { tabId: t.id },
         text: t.title,
-        onClick: async () => {
-          activeTab = t.id;
-          qsa('.m3-seg-btn', segBar).forEach((b) => b.classList.toggle('is-active', b === btn));
-          renderFeeds();
-          if (t.id !== 'all' && !expandedCache.has(t.id)) {
-            const expanded = await loadExpandedFeedItems(t, 14);
-            expandedCache.set(t.id, expanded);
-            if (activeTab === t.id) renderFeeds();
-          }
-        }
-      });
-      segBar.appendChild(btn);
+        onClick: () => selectTab(t.id)
+      }));
     });
     renderFeeds();
 
     mount.appendChild(el('section', { className: 'm3-card' }, [
       el('div', { className: 'm3-feeds-head' }, [
-        el('strong', { text: '社区实时动态', style: 'font-family:var(--md-font-brand);font-size:16px;' }),
+        el('strong', { text: '实时动态聚合', style: 'font-family:var(--md-font-brand);font-size:16px;font-weight:700;' }),
         segBar
       ]),
       feedGrid
@@ -511,6 +511,8 @@ export function renderReadPage(mount) {
     const footLeft = el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
       f.replyOrigA ? el('a', { className: 'm3-btn m3-btn-sm m3-btn-tonal', href: f.replyOrigA.getAttribute('href') || '#', html: `${icon('reply')}<span>回复</span>`, onClick: (e) => { if (/^javascript:/i.test(f.replyOrigA.getAttribute('href') || '')) { e.preventDefault(); f.replyOrigA.click(); } } }) : null,
       f.quoteOrigA ? el('a', { className: 'm3-btn m3-btn-sm', href: f.quoteOrigA.getAttribute('href') || '#', html: `${icon('quote')}<span>引用</span>` }) : null,
+      f.editHref ? el('a', { className: 'm3-btn m3-btn-sm m3-btn-outlined', href: f.editHref, html: `${icon('edit')}<span>编辑</span>` }) : null,
+      ...(f.bianjiActions || []).map((act) => el('a', { className: 'm3-btn m3-btn-sm', href: act.href, text: act.text })),
       f.favorOrigA ? el('button', { type: 'button', className: 'm3-btn m3-btn-sm', html: `${icon('bookmark')}<span>收藏</span>`, onClick: () => favorThread(data.tid, { onNotify: showSnackbar }) }) : null
     ]);
 

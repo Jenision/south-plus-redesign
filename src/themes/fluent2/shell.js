@@ -1,12 +1,27 @@
 import { el, qs, qsa, isEditableTarget, triggerNativePeacemaker, resolveColorMode } from '../../shared/dom.js';
 import { extractUserContext, extractForumTree, extractBreadcrumbs } from '../../shared/parsers.js';
-import { store, forumTreeCache, userProfileCache, icon, brandLogoSvg, applyThemeAttrs } from './state.js';
+import { store, forumTreeCache, userProfileCache, icon, brandLogoSvg, applyThemeAttrs, CORE_BOARDS, formatSp } from './state.js';
 import { showToast, Lightbox, closeAllPopovers, createSettingsDrawer } from './overlays.js';
 import {
   renderIndexPage, renderThreadListPage, renderThreadWallPage, renderReadPage, renderPostPage,
   renderUserPage, renderSettingsCenterPage, renderTasksPage, renderSearchPage, renderSearchResultsPage,
   renderAuthPage, renderRedirectPage, renderGenericPage
 } from './pages.js';
+
+const ROUTE_TITLES = {
+  index: '讨论区首页',
+  thread_list: '版块主题列表',
+  thread_wall: '版块资源图墙',
+  read: '主题详情',
+  post: '发帖 / 编辑',
+  user: '个人中心',
+  message: '短消息',
+  profile: '账号设置',
+  userpay: '积分钱包',
+  tasks: '社区任务',
+  search: '全站搜索',
+  search_results: '搜索结果'
+};
 
 export function mountFluent2Shell(route) {
   if (qs('#sp-fl2-shell')) return;
@@ -60,7 +75,7 @@ export function mountFluent2Shell(route) {
 
   const searchInp = el('input', {
     type: 'search',
-    placeholder: '搜索版块、筛选当前页或按 Enter 全站搜索 (Ctrl+K)...'
+    placeholder: '搜索帖子或直达版块...'
   });
   const suggestFlyout = el('div', { className: 'fl-suggest-flyout' });
 
@@ -106,6 +121,7 @@ export function mountFluent2Shell(route) {
     }
   });
 
+  const spText = formatSp(userCtx.sp);
   const titlebar = el('header', { className: 'fl-titlebar' }, [
     el('button', {
       type: 'button', className: 'fl-icon-btn', title: '折叠 / 展开导航 ([)', html: icon('menu'),
@@ -115,44 +131,65 @@ export function mountFluent2Shell(route) {
         shell.classList.toggle('nav-compact', !next);
       }
     }),
-    el('a', { className: 'fl-brand', href: 'index.php', html: `${brandLogoSvg()}<span>South Plus</span>` }),
+    el('a', { className: 'fl-brand', href: 'index.php', title: '返回 南+ 首页' }, [
+      el('span', { html: brandLogoSvg(), style: 'display:inline-flex;' }),
+      el('span', { text: '南+' }),
+      el('span', { className: 'fl-brand-sub', text: 'South Plus' })
+    ]),
+    el('span', { className: 'fl-title-sep' }),
+    el('span', { className: 'fl-route-label', text: ROUTE_TITLES[route.type] || '社区工作台' }),
     el('div', { className: 'fl-autosuggest-wrap' }, [
       el('div', { className: 'fl-autosuggest' }, [
         el('span', { html: icon('search'), style: 'color:var(--fl-text-secondary);display:inline-flex;' }),
-        searchInp
+        searchInp,
+        el('span', { className: 'fl-kbd', text: 'Ctrl K' })
       ]),
       suggestFlyout
     ]),
     el('div', { style: 'display:flex;align-items:center;gap:4px;' }, [
       themeBtn,
+      el('a', { className: 'fl-icon-btn', href: 'message.php', title: '短消息', html: icon('mail') }),
+      el('button', { type: 'button', className: 'fl-icon-btn', title: '屏蔽配置', html: icon('shield'), onClick: () => { if (!triggerNativePeacemaker()) showToast('当前页面未挂载原站屏蔽面板'); } }),
       el('button', { type: 'button', className: 'fl-icon-btn', title: 'Fluent 2 设置抽屉', html: icon('settings'), onClick: openSettings }),
-      el('a', { className: 'fl-btn', href: userCtx.userHref, html: `${icon('person')}<span>${userCtx.loggedIn ? userCtx.username : '登录'}</span>` })
+      el('a', { className: 'fl-user-chip', href: userCtx.userHref, title: userCtx.loggedIn ? `个人空间 · ${userCtx.username}` : '登录 / 注册' }, [
+        userCtx.avatar
+          ? el('img', { className: 'fl-user-avatar', src: userCtx.avatar, alt: userCtx.username, referrerpolicy: 'no-referrer' })
+          : el('span', { html: icon('person'), style: 'display:inline-flex;padding-left:4px;' }),
+        el('span', { text: userCtx.loggedIn ? userCtx.username : '登录' }),
+        spText ? el('span', { className: 'fl-sp-pill', text: spText }) : null
+      ])
     ])
   ]);
 
-  // WinUI 3 NavigationView + Inline TreeView
+  // WinUI 3 NavigationView + 常用版块 + Inline TreeView
   const treeWrap = el('div', { className: 'fl-tree-wrap' });
   forumTree.forEach((cat) => {
-    const det = el('details', { className: 'fl-tree-group', open: cat.boards?.length <= 12 }, [
-      el('summary', {}, [el('span', { text: cat.title }), el('span', { text: String(cat.boards?.length || 0), style: 'font-size:11px;opacity:.7;' })]),
+    const det = el('details', { className: 'fl-tree-group' }, [
+      el('summary', {}, [el('span', { text: `› ${cat.title}` }), el('span', { text: String(cat.boards?.length || 0), style: 'font-size:11px;opacity:.7;' })]),
       el('div', { className: 'fl-tree-links' }, (cat.boards || []).map((b) => el('a', { href: b.href, text: b.name })))
     ]);
     treeWrap.appendChild(det);
   });
 
+  const quickBoards = userCtx.shortcuts && userCtx.shortcuts.length
+    ? userCtx.shortcuts.slice(0, 6).map((b) => ({ name: b.name, href: b.href, icon: 'star' }))
+    : CORE_BOARDS;
+
   const nav = el('nav', { className: 'fl-nav', 'aria-label': 'NavigationView' }, [
-    el('a', { className: `fl-nav-item ${route.type === 'index' ? 'is-active' : ''}`, href: 'index.php', html: `${icon('home')}<span class="fl-nav-label">首页</span>` }),
+    el('div', { className: 'fl-nav-heading', text: '浏览' }),
+    el('a', { className: `fl-nav-item ${route.type === 'index' ? 'is-active' : ''}`, href: 'index.php', html: `${icon('home')}<span class="fl-nav-label">讨论区首页</span>` }),
     el('a', { className: `fl-nav-item ${route.type === 'search_results' ? 'is-active' : ''}`, href: 'search2.php?orderway-postdate-asc-desc-newatc-1.html', html: `${icon('bolt')}<span class="fl-nav-label">最新帖子</span>` }),
+    el('a', { className: `fl-nav-item ${route.type === 'search' ? 'is-active' : ''}`, href: 'search.php', html: `${icon('search')}<span class="fl-nav-label">全站搜索</span>` }),
     el('a', { className: `fl-nav-item ${route.type === 'tasks' ? 'is-active' : ''}`, href: 'plugin.php?H_name-tasks.html', html: `${icon('task')}<span class="fl-nav-label">社区任务</span>` }),
-    el('a', { className: `fl-nav-item ${route.type === 'search' ? 'is-active' : ''}`, href: 'search.php', html: `${icon('search')}<span class="fl-nav-label">高级搜索</span>` }),
-    el('div', { className: 'fl-nav-heading', text: '个人与账号' }),
-    el('a', { className: `fl-nav-item ${route.type === 'user' ? 'is-active' : ''}`, href: userCtx.userHref, html: `${icon('person')}<span class="fl-nav-label">个人中心</span>` }),
+    el('div', { className: 'fl-nav-heading', text: '常用版块' }),
+    ...quickBoards.map((b) => el('a', { className: 'fl-nav-item', href: b.href, html: `${icon(b.icon || 'forum')}<span class="fl-nav-label">${b.name}</span>` })),
+    forumTree.length ? el('div', { className: 'fl-nav-heading', text: '版块目录 (TreeView)' }) : null,
+    treeWrap,
+    el('div', { className: 'fl-nav-heading', text: '个人中心' }),
+    el('a', { className: `fl-nav-item ${route.type === 'user' ? 'is-active' : ''}`, href: userCtx.userHref, html: `${icon('person')}<span class="fl-nav-label">个人主页</span>` }),
     el('a', { className: `fl-nav-item ${route.type === 'message' ? 'is-active' : ''}`, href: 'message.php', html: `${icon('mail')}<span class="fl-nav-label">短消息${userCtx.hasUnreadMsg ? ' ●' : ''}</span>` }),
     el('a', { className: `fl-nav-item ${route.type === 'profile' ? 'is-active' : ''}`, href: 'profile.php', html: `${icon('settings')}<span class="fl-nav-label">账号设置</span>` }),
-    el('a', { className: `fl-nav-item ${route.type === 'userpay' ? 'is-active' : ''}`, href: 'userpay.php', html: `${icon('coins')}<span class="fl-nav-label">积分钱包${userCtx.sp ? ` (${userCtx.sp})` : ''}</span>` }),
-    el('button', { type: 'button', className: 'fl-nav-item', html: `${icon('shield')}<span class="fl-nav-label">屏蔽配置</span>`, onClick: () => { if (!triggerNativePeacemaker()) showToast('当前页面未挂载原站屏蔽面板'); } }),
-    forumTree.length ? el('div', { className: 'fl-nav-heading', text: '版块目录 TreeView' }) : null,
-    treeWrap
+    el('a', { className: `fl-nav-item ${route.type === 'userpay' ? 'is-active' : ''}`, href: 'userpay.php', html: `${icon('coins')}<span class="fl-nav-label">积分钱包${spText ? ` (${spText})` : ''}</span>` })
   ]);
 
   const mainEl = el('main', { className: 'fl-main' });

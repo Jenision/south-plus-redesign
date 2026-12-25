@@ -1,5 +1,5 @@
 import { createStore, createCacheBox } from '../../shared/store.js';
-import { resolveColorMode, prefersReducedMotion } from '../../shared/dom.js';
+import { el, resolveColorMode, prefersReducedMotion } from '../../shared/dom.js';
 import { renderIcon24 } from '../../shared/icons.js';
 
 export const FL2_ACCENTS = [
@@ -23,19 +23,59 @@ export const FL2_DEFAULTS = {
   collapsePinnedByDefault: true
 };
 
+export const CORE_BOARDS = [
+  { name: '茶馆', href: 'thread.php?fid-9.html', icon: 'forum' },
+  { name: '询问&求物', href: 'thread.php?fid-48.html', icon: 'search' },
+  { name: 'ACG交流', href: 'thread.php?fid-178.html', icon: 'bolt' },
+  { name: '免空资源区', href: 'thread.php?fid-170.html', icon: 'grid' },
+  { name: 'GALGAME汉化区', href: 'thread.php?fid-131.html', icon: 'star' },
+  { name: 'AI交流 (beta)', href: 'thread.php?fid-221.html', icon: 'sparkles' }
+];
+
 export const store = createStore('sp_fl2_prefs_v2', FL2_DEFAULTS, ['sp_fl2_prefs_v1', 'sp_fluent2_prefs_v1']);
 export const forumTreeCache = createCacheBox('sp_shared_forum_tree_v1');
 export const userProfileCache = createCacheBox('sp_shared_user_profile_v1');
 
 export const icon = (name, cls = 'fl-icon') => renderIcon24(name, cls);
 
+export function toneTile(iconName, tone = 'azure', extraCls = '') {
+  return el('span', {
+    className: `fl-tone-tile fl-tone-${tone} ${extraCls}`.trim(),
+    html: icon(iconName, 'fl-icon-sm')
+  });
+}
+
+export function formatMetric(val) {
+  const n = Number(String(val || '').replace(/,/g, ''));
+  return Number.isFinite(n) && val !== '' ? n.toLocaleString('en-US') : String(val || '—');
+}
+
+export function formatSp(sp) {
+  const s = String(sp || '').trim();
+  if (!s) return '';
+  return /[a-z]/i.test(s) ? s : `${s} SP`;
+}
+
 export function brandLogoSvg() {
-  return `<svg class="fl-brand-svg" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
-    <defs><linearGradient id="fl2BrandGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--fl-logo-1)"/><stop offset="55%" stop-color="var(--fl-logo-2)"/><stop offset="100%" stop-color="var(--fl-logo-3)"/></linearGradient></defs>
-    <rect x="2" y="2" width="11" height="11" rx="3.2" fill="url(#fl2BrandGrad)"/>
-    <rect x="15" y="2" width="11" height="11" rx="3.2" fill="url(#fl2BrandGrad)" opacity="0.78"/>
-    <rect x="2" y="15" width="11" height="11" rx="3.2" fill="url(#fl2BrandGrad)" opacity="0.62"/>
-    <rect x="15" y="15" width="11" height="11" rx="5.5" fill="var(--fl-accent)"/>
+  return `<svg class="fl-brand-svg" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+    <defs>
+      <linearGradient id="fl2BrandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:var(--fl-logo-1)"/>
+        <stop offset="52%" style="stop-color:var(--fl-logo-2)"/>
+        <stop offset="100%" style="stop-color:var(--fl-logo-3)"/>
+      </linearGradient>
+      <linearGradient id="fl2BrandGloss" x1="0%" y1="0%" x2="80%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+        <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    <rect x="2" y="2" width="28" height="28" rx="7.5" fill="url(#fl2BrandGrad)"/>
+    <rect x="2.5" y="2.5" width="27" height="27" rx="7" fill="none" stroke="url(#fl2BrandGloss)" stroke-width="1"/>
+    <rect x="7" y="7" width="7.5" height="7.5" rx="2.2" fill="#FFFFFF" opacity="0.96"/>
+    <rect x="17.5" y="7" width="7.5" height="7.5" rx="2.2" fill="#FFFFFF" opacity="0.72"/>
+    <rect x="7" y="17.5" width="7.5" height="7.5" rx="2.2" fill="#FFFFFF" opacity="0.72"/>
+    <path d="M21.25 18.2V24.3M18.2 21.25H24.3" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
   </svg>`;
 }
 

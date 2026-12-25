@@ -1,18 +1,51 @@
 /* Fluent 2 Page Layout Styles: Index, Forum, Wall, Read & All Subpages */
+.fl-kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1120px) { .fl-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .fl-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fl-kpi-card {
+  background: var(--fl-layer); border: 1px solid var(--fl-stroke); border-top-color: var(--fl-stroke-top);
+  border-radius: 8px; padding: 12px 14px; box-shadow: var(--fl-shadow);
+  display: flex; align-items: center; gap: 11px; min-width: 0;
+  transition: background-color 0.14s, border-color 0.14s;
+}
+.fl-kpi-card:hover { background: var(--fl-layer-hover); border-color: color-mix(in srgb, var(--fl-accent) 32%, var(--fl-stroke)); }
+.fl-kpi-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fl-kpi-label { font-size: 11.5px; color: var(--fl-text-secondary); font-weight: 500; white-space: nowrap; }
+.fl-kpi-val { font-size: 16.5px; font-weight: 700; color: var(--fl-text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .fl-infobar {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 10px 14px; border-radius: 8px; background: var(--fl-tint);
-  border: 1px solid color-mix(in srgb, var(--fl-accent) 28%, transparent); font-size: 13px;
+  padding: 10px 14px; border-radius: 8px; background: var(--fl-layer);
+  border: 1px solid var(--fl-stroke); border-left: 3px solid var(--fl-accent);
+  box-shadow: var(--fl-shadow); font-size: 13px; color: var(--fl-text-secondary);
 }
-.fl-infobar a { color: var(--fl-accent); font-weight: 600; text-decoration: underline; }
+.fl-infobar strong { color: var(--fl-text); font-weight: 600; }
+.fl-infobar a { color: var(--fl-accent); font-weight: 500; }
+.fl-infobar a:hover { text-decoration: underline; }
 
-.fl-feeds-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.fl-feeds-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .fl-feeds-grid:has(> :only-child) { grid-template-columns: 1fr; }
-@media (max-width: 720px) { .fl-feeds-grid { grid-template-columns: 1fr; } }
-.fl-feed-col { background: var(--fl-subtle); border: 1px solid var(--fl-stroke); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 5px; }
-.fl-feed-link { display: flex; justify-content: space-between; gap: 8px; padding: 5px 7px; border-radius: 4px; font-size: 12.5px; }
+@media (max-width: 1140px) { .fl-feeds-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .fl-feeds-grid { grid-template-columns: 1fr; } }
+.fl-feed-col { background: var(--fl-subtle); border: 1px solid var(--fl-stroke); border-radius: 6px; padding: 12px 13px; display: flex; flex-direction: column; gap: 4px; }
+.fl-feed-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: 600; font-size: 13px; color: var(--fl-text); padding: 0 3px 6px;
+}
+.fl-feed-more-btn {
+  border: none; background: transparent; color: var(--fl-text-secondary); font-family: inherit;
+  font-size: 12px; font-weight: 500; cursor: pointer; padding: 2px 6px; border-radius: 4px;
+}
+.fl-feed-more-btn:hover { background: var(--fl-subtle-hover); color: var(--fl-accent); }
+.fl-feed-link { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 4px; font-size: 12.5px; transition: background-color 0.12s, color 0.12s; }
 .fl-feed-link:hover { background: var(--fl-layer-hover); color: var(--fl-accent); }
-.fl-feed-link-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-feed-rank {
+  width: 20px; height: 20px; border-radius: 4px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--fl-tint); color: var(--fl-accent);
+  font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.fl-feed-link-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .fl-board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
 .fl-board-card {

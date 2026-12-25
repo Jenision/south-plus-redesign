@@ -1,6 +1,6 @@
 import { el, qs, qsa, isEditableTarget, triggerNativePeacemaker, resolveColorMode } from '../../shared/dom.js';
 import { extractUserContext, extractForumTree, extractBreadcrumbs } from '../../shared/parsers.js';
-import { store, forumTreeCache, userProfileCache, icon, applyThemeAttrs } from './state.js';
+import { store, forumTreeCache, userProfileCache, icon, BRAND_LOGO_SVG, applyThemeAttrs } from './state.js';
 import {
   showSnackbar,
   Lightbox,
@@ -67,42 +67,49 @@ export function mountMd3eShell(route) {
     settingsDialog.classList.add('is-open');
   };
 
-  // Navigation Rail (MD3E authentic vertical rail)
+  // Navigation Rail (MD3E authentic vertical rail + Expressive Squircle FAB)
   const rail = el('nav', { className: 'm3-rail', 'aria-label': '主导航' }, [
     el('button', {
       type: 'button',
-      className: 'm3-rail-item',
+      className: 'm3-icon-btn',
       title: '展开 / 收起导航栏',
-      html: `${icon('menu')}<span>菜单</span>`,
+      html: icon('menu'),
       onClick: () => {
         const next = !store.get('railExpanded');
         store.set('railExpanded', next);
         shell.classList.toggle('rail-expanded', next);
       }
     }),
-    el('a', { className: `m3-rail-item ${route.type === 'index' ? 'is-active' : ''}`, href: 'index.php', html: `${icon('home')}<span>首页</span>` }),
-    el('button', { type: 'button', className: 'm3-rail-item', html: `${icon('forum')}<span>版块</span>`, onClick: openDrawer }),
-    el('a', { className: `m3-rail-item ${route.type === 'search_results' ? 'is-active' : ''}`, href: 'search2.php?orderway-postdate-asc-desc-newatc-1.html', html: `${icon('bolt')}<span>最新</span>` }),
-    el('a', { className: `m3-rail-item ${route.type === 'tasks' ? 'is-active' : ''}`, href: 'plugin.php?H_name-tasks.html', html: `${icon('task')}<span>任务</span>` }),
-    el('a', { className: `m3-rail-item ${route.type === 'message' ? 'is-active' : ''}`, href: 'message.php', html: `${icon('mail')}<span>消息</span>${userCtx.hasUnreadMsg ? '<i class="m3-rail-dot"></i>' : ''}` }),
-    el('a', { className: `m3-rail-item ${route.type === 'user' ? 'is-active' : ''}`, href: userCtx.userHref, html: `${icon('person')}<span>我的</span>` }),
+    el('button', {
+      type: 'button',
+      className: 'm3-rail-fab',
+      title: '探索全部版块 (G)',
+      html: `${icon('grid')}<span class="m3-rail-fab-label">探索版块</span>`,
+      onClick: openDrawer
+    }),
+    el('a', { className: `m3-rail-item ${route.type === 'index' ? 'is-active' : ''}`, href: 'index.php', html: `${icon('home')}<span>讨论区</span>` }),
+    el('button', { type: 'button', className: 'm3-rail-item', html: `${icon('forum')}<span>全部版块</span>`, onClick: openDrawer }),
+    el('a', { className: `m3-rail-item ${route.type === 'search' || route.type === 'search_results' ? 'is-active' : ''}`, href: 'search.php', html: `${icon('search')}<span>全站搜索</span>` }),
+    el('a', { className: `m3-rail-item ${route.type === 'tasks' ? 'is-active' : ''}`, href: 'plugin.php?H_name-tasks.html', html: `${icon('task')}<span>社区任务</span>` }),
+    el('a', { className: `m3-rail-item ${route.type === 'message' ? 'is-active' : ''}`, href: 'message.php', html: `${icon('mail')}<span>短消息</span>${userCtx.hasUnreadMsg ? '<i class="m3-rail-dot"></i>' : ''}` }),
+    el('a', { className: `m3-rail-item ${route.type === 'user' ? 'is-active' : ''}`, href: userCtx.userHref, html: `${icon('person')}<span>个人中心</span>` }),
     el('div', { className: 'm3-rail-spacer' }),
     el('button', {
       type: 'button',
       className: 'm3-rail-item',
       title: '屏蔽配置（原站）',
-      html: `${icon('shield')}<span>屏蔽</span>`,
+      html: `${icon('shield')}<span>屏蔽配置</span>`,
       onClick: () => { if (!triggerNativePeacemaker()) showSnackbar('当前页面未挂载原站屏蔽面板'); }
     }),
-    el('button', { type: 'button', className: 'm3-rail-item', html: `${icon('palette')}<span>外观</span>`, onClick: openSettings })
+    el('button', { type: 'button', className: 'm3-rail-item', html: `${icon('palette')}<span>主题设置</span>`, onClick: openSettings })
   ]);
 
   // Top App Bar + inline filter / site search
   const searchInp = el('input', {
     type: 'search',
     placeholder: route.isForum || route.type === 'search_results' || route.type === 'tasks'
-      ? '输入关键词实时过滤当前页，按 Enter 全站搜索...'
-      : '输入关键词按 Enter 前往全站搜索...'
+      ? '实时过滤当前页，或按 Enter 全站搜索...'
+      : '快速过滤版块/子版块，或按 Enter 站内搜索...'
   });
   searchInp.addEventListener('input', () => {
     const q = searchInp.value.trim().toLowerCase();
@@ -139,7 +146,7 @@ export function mountMd3eShell(route) {
       if (!userCtx.loggedIn) { location.href = 'login.php'; return; }
       userPop.innerHTML = '';
       userPop.appendChild(el('div', { style: 'padding:4px 8px 10px;border-bottom:1px solid var(--md-outline-variant);margin-bottom:6px;' }, [
-        el('div', { text: userCtx.username, style: 'font-weight:800;font-size:15px;' }),
+        el('div', { text: userCtx.username, style: 'font-weight:700;font-size:15px;' }),
         userCtx.sp ? el('div', { text: `SP币 ${userCtx.sp}${userCtx.uid ? ` · UID ${userCtx.uid}` : ''}`, style: 'font-size:12px;color:var(--md-on-surface-variant);margin-top:2px;' }) : null
       ]));
       [
@@ -155,19 +162,20 @@ export function mountMd3eShell(route) {
     }
   }, [
     userCtx.avatar ? el('img', { src: userCtx.avatar, alt: '', referrerpolicy: 'no-referrer' }) : el('span', { html: icon('person') }),
-    el('span', { text: userCtx.loggedIn ? userCtx.username : '登录' })
+    el('span', { text: userCtx.loggedIn ? userCtx.username : '登录' }),
+    userCtx.loggedIn && userCtx.sp ? el('span', { className: 'm3-sp-pill', text: userCtx.sp }) : null
   ]);
 
   const topbar = el('header', { className: 'm3-topbar' }, [
-    el('a', { className: 'm3-brand', href: 'index.php' }, [
-      el('span', { className: 'm3-brand-badge', text: 'S+' }),
-      el('span', { text: 'South Plus' })
+    el('a', { className: 'm3-brand', href: 'index.php', html: `${BRAND_LOGO_SVG}<span>南+</span>` }),
+    el('div', { className: 'm3-search-pill' }, [
+      el('span', { html: icon('search'), style: 'opacity:.65;display:inline-flex;' }),
+      searchInp,
+      el('span', { className: 'm3-kbd', text: '/' })
     ]),
-    el('div', { className: 'm3-search-pill' }, [el('span', { html: icon('search'), style: 'opacity:.65;display:inline-flex;' }), searchInp]),
     el('div', { className: 'm3-topbar-actions' }, [
-      el('button', { type: 'button', className: 'm3-icon-btn is-tonal', title: '全部版块 (G)', html: icon('forum'), onClick: openDrawer }),
       themeToggleBtn,
-      el('button', { type: 'button', className: 'm3-icon-btn is-tonal', title: 'MD3E 设置', html: icon('palette'), onClick: openSettings }),
+      el('button', { type: 'button', className: 'm3-icon-btn is-tonal', title: '主题设置', html: icon('settings'), onClick: openSettings }),
       userBtn
     ])
   ]);
