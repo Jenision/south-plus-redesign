@@ -6,8 +6,8 @@
 // @author       Jenision
 // @homepageURL  https://github.com/Jenision/south-plus-redesign
 // @supportURL   https://github.com/Jenision/south-plus-redesign/issues
-// @updateURL    https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/liquid-glass/south-plus-liquid-glass.user.js
-// @downloadURL  https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/liquid-glass/south-plus-liquid-glass.user.js
+// @updateURL    https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/dist/south-plus-liquid-glass.user.js
+// @downloadURL  https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/dist/south-plus-liquid-glass.user.js
 // @match        *://south-plus.net/*
 // @match        *://*.south-plus.net/*
 // @match        *://south-plus.org/*

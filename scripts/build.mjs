@@ -47,7 +47,7 @@ const TARGETS = [
     namespace: 'https://south-plus.net/md3e',
     description: '将南+ (South Plus / North Plus 等镜像站) 重构为 Google Material Design 3 Expressive (MD3E) 视觉风格与现代交互操作逻辑',
     entry: 'src/themes/md3e/index.js',
-    outfile: 'md3e/south-plus-md3e.user.js'
+    outfile: 'dist/south-plus-md3e.user.js'
   },
   {
     id: 'liquid-glass',
@@ -55,7 +55,7 @@ const TARGETS = [
     namespace: 'https://south-plus.net/liquid-glass',
     description: '将南+ (South Plus / North Plus 等镜像站) 全面重构为 Apple Liquid Glass (macOS Tahoe 26 / iOS 26 HIG) 真实光学折射材质与交互体验',
     entry: 'src/themes/liquid-glass/index.js',
-    outfile: 'liquid-glass/south-plus-liquid-glass.user.js'
+    outfile: 'dist/south-plus-liquid-glass.user.js'
   },
   {
     id: 'fluent2',
@@ -63,7 +63,7 @@ const TARGETS = [
     namespace: 'https://south-plus.net/fluent2',
     description: '将南+ (South Plus / North Plus 等镜像站) 全面重构为 Microsoft Fluent 2 (Windows 11 Bloom Mica / WinUI 3) 视觉风格与交互体验',
     entry: 'src/themes/fluent2/index.js',
-    outfile: 'fluent2/south-plus-fluent2.user.js'
+    outfile: 'dist/south-plus-fluent2.user.js'
   }
 ];
 

@@ -18,9 +18,9 @@
 
 | 主题风格 | 开发版 (jsDelivr 源) | 开发版 (GitHub 源) | 正式版 | 详细说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| **Material Design 3 Expressive (MD3E)** | [安装 `1.0.0-dev`](https://cdn.jsdelivr.net/gh/Jenision/south-plus-redesign@dev/md3e/south-plus-md3e.user.js) | [安装 `1.0.0-dev`](https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/md3e/south-plus-md3e.user.js) | 暂未发版 | [查看](./md3e/README.md) |
-| **Apple Liquid Glass (macOS Tahoe / iOS 26)** | [安装 `1.0.0-dev`](https://cdn.jsdelivr.net/gh/Jenision/south-plus-redesign@dev/liquid-glass/south-plus-liquid-glass.user.js) | [安装 `1.0.0-dev`](https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/liquid-glass/south-plus-liquid-glass.user.js) | 暂未发版 | [查看](./liquid-glass/README.md) |
-| **Microsoft Fluent 2 (Win11 Bloom Mica)** | [安装 `1.0.0-dev`](https://cdn.jsdelivr.net/gh/Jenision/south-plus-redesign@dev/fluent2/south-plus-fluent2.user.js) | [安装 `1.0.0-dev`](https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/fluent2/south-plus-fluent2.user.js) | 暂未发版 | [查看](./fluent2/README.md) |
+| **Material Design 3 Expressive (MD3E)** | [安装 `1.0.0-dev`](https://cdn.jsdelivr.net/gh/Jenision/south-plus-redesign@dev/dist/south-plus-md3e.user.js) | [安装 `1.0.0-dev`](https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/dist/south-plus-md3e.user.js) | 暂未发版 | [查看](./docs/md3e.md) |
+| **Apple Liquid Glass (macOS Tahoe / iOS 26)** | [安装 `1.0.0-dev`](https://cdn.jsdelivr.net/gh/Jenision/south-plus-redesign@dev/dist/south-plus-liquid-glass.user.js) | [安装 `1.0.0-dev`](https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/dist/south-plus-liquid-glass.user.js) | 暂未发版 | [查看](./docs/liquid-glass.md) |
+| **Microsoft Fluent 2 (Win11 Bloom Mica)** | [安装 `1.0.0-dev`](https://cdn.jsdelivr.net/gh/Jenision/south-plus-redesign@dev/dist/south-plus-fluent2.user.js) | [安装 `1.0.0-dev`](https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/dist/south-plus-fluent2.user.js) | 暂未发版 | [查看](./docs/fluent2.md) |
 
 ## 三套独立设计语言架构
 

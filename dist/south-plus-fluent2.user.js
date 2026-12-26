@@ -6,8 +6,8 @@
 // @author       Jenision
 // @homepageURL  https://github.com/Jenision/south-plus-redesign
 // @supportURL   https://github.com/Jenision/south-plus-redesign/issues
-// @updateURL    https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/fluent2/south-plus-fluent2.user.js
-// @downloadURL  https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/fluent2/south-plus-fluent2.user.js
+// @updateURL    https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/dist/south-plus-fluent2.user.js
+// @downloadURL  https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/dist/south-plus-fluent2.user.js
 // @match        *://south-plus.net/*
 // @match        *://*.south-plus.net/*
 // @match        *://south-plus.org/*
