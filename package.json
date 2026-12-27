@@ -2,6 +2,7 @@
   "name": "south-plus-redesign",
   "version": "1.0.0-dev",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Modular modern design language redesign userscripts for South Plus (MD3E / Liquid Glass / Fluent 2)",
   "scripts": {
