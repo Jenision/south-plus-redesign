@@ -14,7 +14,6 @@ export const FL2_DEFAULTS = {
   colorMode: 'auto',
   accent: 'blue',
   navExpanded: true,
-  cleanAds: true,
   density: 'comfortable',
   wallAspect: 'cover',
   fontSize: 'medium',
@@ -112,5 +111,9 @@ export function attachPivotInk(pivotEl) {
     ink.style.transform = `translateX(${active.offsetLeft}px)`;
   };
   requestAnimationFrame(sync);
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(() => requestAnimationFrame(sync));
+    ro.observe(pivotEl);
+  }
   return sync;
 }

@@ -87,4 +87,8 @@ html.fl2-ready body {
 }
 html.fl2-ready #wrapA,
 html.fl2-ready #footer,
-html.fl2-ready #toptool { display: none !important; }
+html.fl2-ready #toptool,
+html.fl2-ready #u-wrap,
+html.fl2-ready #set-wrap,
+html.fl2-ready #u-header,
+html.fl2-ready #u-footer { display: none !important; }

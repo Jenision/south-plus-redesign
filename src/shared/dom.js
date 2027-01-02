@@ -26,7 +26,8 @@ export function escapeHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 export function htmlToLines(node) {
@@ -150,6 +151,58 @@ export function triggerNativePeacemaker() {
   const nativeBtn = qs('#peacemakerconfig');
   if (nativeBtn) {
     nativeBtn.click();
+    return true;
+  }
+  return false;
+}
+
+export function isHtmlDocument(doc = document) {
+  if (!doc) return false;
+  const ct = String(doc.contentType || '');
+  return !ct || /html/i.test(ct);
+}
+
+export async function copyText(text) {
+  const value = String(text ?? '');
+  if (!value) return false;
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch (_) {
+    /* fallback to execCommand */
+  }
+  try {
+    if (typeof document !== 'undefined' && document.body) {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return Boolean(ok);
+    }
+  } catch (_) {
+    /* ignore */
+  }
+  return false;
+}
+
+export function scrollToHashFloor(doc = document, loc = typeof location !== 'undefined' ? location : null) {
+  const rawHash = String(loc?.hash || '').replace(/^#/, '').trim();
+  if (!rawHash || !doc) return false;
+  let key = rawHash;
+  try { key = decodeURIComponent(rawHash); } catch (_) { /* ignore */ }
+  let target = doc.getElementById?.(`sp-floor-${key}`) || doc.getElementById?.(key) || null;
+  if (!target && key === 'a') {
+    const floors = doc.querySelectorAll?.('[id^="sp-floor-"]') || [];
+    if (floors.length) target = floors[floors.length - 1];
+  }
+  if (target && typeof target.scrollIntoView === 'function') {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return true;
   }
   return false;

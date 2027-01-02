@@ -17,7 +17,6 @@ export const LG_DEFAULTS = {
   glassStyle: 'standard',
   refractionStrength: 'standard',
   sidebarOpen: true,
-  cleanAds: true,
   density: 'comfortable',
   wallAspect: 'cover',
   fontSize: 'medium',

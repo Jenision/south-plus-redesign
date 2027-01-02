@@ -1,4 +1,4 @@
-import { el, qs, qsa, escapeHtml, htmlToLines } from '../../shared/dom.js';
+import { el, qs, qsa, escapeHtml, htmlToLines, copyText, scrollToHashFloor } from '../../shared/dom.js';
 import { favorThread, toggleForumShortcut, createFeedsController } from '../../shared/ajax.js';
 import {
   extractIndexData,
@@ -326,12 +326,20 @@ export function renderThreadWallPage(mount, crumbsInfo) {
 export function renderReadPage(mount) {
   const data = extractReadData(document, SHELL_SEL);
   const fontSeg = el('div', { className: 'lg-segmented' });
+  const fontBtns = [];
   [{ k: 'small', l: '小' }, { k: 'medium', l: '中' }, { k: 'large', l: '大' }].forEach(({ k, l }) => {
     const btn = el('button', {
-      type: 'button', className: `lg-seg-btn ${store.get('fontSize') === k ? 'is-active' : ''}`, text: l,
-      onClick: () => { store.set('fontSize', k); applyThemeAttrs(); qsa('.lg-seg-btn', fontSeg).forEach((b) => b.classList.toggle('is-active', b === btn)); }
+      type: 'button', className: `lg-seg-btn ${store.get('fontSize') === k ? 'is-active' : ''}`, dataset: { val: k }, text: l,
+      onClick: () => { store.set('fontSize', k); applyThemeAttrs(); }
     });
+    fontBtns.push(btn);
     fontSeg.appendChild(btn);
+  });
+  store.onChange((_, key) => {
+    if (key === 'fontSize' || key === '*') {
+      const cur = store.get('fontSize');
+      fontBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.val === cur));
+    }
   });
 
   mount.appendChild(el('section', { className: 'lg-card', style: 'display:flex;flex-direction:column;gap:12px;' }, [
@@ -343,7 +351,15 @@ export function renderReadPage(mount) {
         data.nextThreadHref ? el('a', { className: 'lg-btn lg-btn-sm', href: data.nextThreadHref, html: `<span>下一主题</span>${icon('chevron_right')}` }) : null,
         data.opOnlyHref ? el('a', { className: 'lg-btn lg-btn-sm lg-btn-tinted', href: data.opOnlyHref, html: `${icon('eye')}<span>只看楼主</span>` }) : null,
         data.tid ? el('button', { type: 'button', className: 'lg-btn lg-btn-sm lg-btn-tinted', html: `${icon('bookmark')}<span>收藏主题</span>`, onClick: () => favorThread(data.tid, { onNotify: showToast }) }) : null,
-        el('button', { type: 'button', className: 'lg-btn lg-btn-sm', html: `${icon('copy')}<span>复制链接</span>`, onClick: () => { navigator.clipboard?.writeText(location.href).catch(() => {}); showToast('已复制帖子链接'); } }),
+        el('button', {
+          type: 'button',
+          className: 'lg-btn lg-btn-sm',
+          html: `${icon('copy')}<span>复制链接</span>`,
+          onClick: async () => {
+            const ok = await copyText(location.href);
+            showToast(ok ? '已复制帖子链接' : '复制失败，请手动复制地址栏');
+          }
+        }),
         data.printHref ? el('a', { className: 'lg-icon-btn', href: data.printHref, title: '打印', html: icon('print') }) : null
       ]),
       el('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;' }, [
@@ -462,6 +478,8 @@ export function renderReadPage(mount) {
       data.quickReplyForm
     ]));
   }
+  requestAnimationFrame(() => scrollToHashFloor());
+  window.addEventListener('hashchange', () => scrollToHashFloor());
   return data.pagination;
 }
 

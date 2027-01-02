@@ -101,4 +101,8 @@ html.sp-lg-ready body {
 }
 html.sp-lg-ready #wrapA,
 html.sp-lg-ready #footer,
-html.sp-lg-ready #toptool { display: none !important; }
+html.sp-lg-ready #toptool,
+html.sp-lg-ready #u-wrap,
+html.sp-lg-ready #set-wrap,
+html.sp-lg-ready #u-header,
+html.sp-lg-ready #u-footer { display: none !important; }

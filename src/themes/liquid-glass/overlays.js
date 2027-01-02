@@ -41,7 +41,7 @@ export const Lightbox = {
     this.openLink = el('a', { className: 'lg-icon-btn', target: '_blank', rel: 'noopener', style: 'color:#fff;', title: '打开原图', html: icon('open_new') });
     this.root = el('div', { className: 'lg-lightbox', id: 'sp-lg-lightbox' }, [
       this.imgEl,
-      el('div', { style: 'display:flex;align-items:center;gap:10px;' }, [
+      el('div', { className: 'lg-lightbox-bar' }, [
         el('button', { type: 'button', className: 'lg-icon-btn', style: 'color:#fff;', html: icon('chevron_left'), onClick: () => this.step(-1) }),
         this.counterEl,
         el('button', { type: 'button', className: 'lg-icon-btn', style: 'color:#fff;', html: icon('chevron_right'), onClick: () => this.step(1) }),
@@ -108,20 +108,28 @@ export function renderPagination(pag) {
 export function createControlCenter(onClose) {
   const seg = (key, opts, refreshOptics = false) => {
     const wrap = el('div', { className: 'lg-segmented', style: 'width:100%;justify-content:space-between;' });
+    const buttons = [];
     opts.forEach(({ val, label }) => {
       const btn = el('button', {
         type: 'button',
         className: `lg-seg-btn ${store.get(key) === val ? 'is-active' : ''}`,
+        dataset: { val },
         style: 'flex:1;',
         text: label,
         onClick: () => {
           store.set(key, val);
           applyThemeAttrs();
           if (refreshOptics) optics.onConfigChange();
-          qsa('.lg-seg-btn', wrap).forEach((b) => b.classList.toggle('is-active', b === btn));
         }
       });
+      buttons.push(btn);
       wrap.appendChild(btn);
+    });
+    store.onChange((_, changedKey) => {
+      if (changedKey === key || changedKey === '*') {
+        const cur = store.get(key);
+        buttons.forEach((b) => b.classList.toggle('is-active', b.dataset.val === cur));
+      }
     });
     return wrap;
   };
@@ -185,8 +193,9 @@ export function createControlCenter(onClose) {
       el('span', { className: 'lg-cc-label', text: '环境强调色' }),
       swatchRow
     ]),
-    el('div', { style: 'display:flex;gap:8px;' }, [
+    el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
       makeToggle('wideMode', '宽屏画布'),
+      makeToggle('collapseNoticeByDefault', '折叠公告'),
       makeToggle('collapsePinnedByDefault', '折叠置顶')
     ]),
     el('div', { className: 'lg-cc-tile' }, [

@@ -14,7 +14,6 @@ export const MD3E_DEFAULTS = {
   colorMode: 'auto',
   palette: 'sakura',
   railExpanded: false,
-  cleanAds: true,
   density: 'comfortable',
   wallAspect: 'cover',
   fontSize: 'medium',

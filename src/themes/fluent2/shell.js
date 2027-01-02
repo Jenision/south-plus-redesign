@@ -1,4 +1,4 @@
-import { el, qs, qsa, isEditableTarget, triggerNativePeacemaker, resolveColorMode } from '../../shared/dom.js';
+import { el, qs, qsa, escapeHtml, isEditableTarget, triggerNativePeacemaker, resolveColorMode } from '../../shared/dom.js';
 import { extractUserContext, extractForumTree, extractBreadcrumbs } from '../../shared/parsers.js';
 import { store, forumTreeCache, userProfileCache, icon, brandLogoSvg, applyThemeAttrs, CORE_BOARDS, formatSp } from './state.js';
 import { showToast, Lightbox, closeAllPopovers, createSettingsDrawer } from './overlays.js';
@@ -53,6 +53,7 @@ export function mountFluent2Shell(route) {
     scrim.classList.remove('is-open');
     settingsDrawer.classList.remove('is-open');
     suggestFlyout.classList.remove('is-open');
+    shell.classList.remove('nav-mobile-open');
     closeAllPopovers();
   };
   scrim.addEventListener('click', closeModals);
@@ -62,6 +63,21 @@ export function mountFluent2Shell(route) {
     closeModals();
     scrim.classList.add('is-open');
     settingsDrawer.classList.add('is-open');
+  };
+
+  const toggleNav = () => {
+    if (window.innerWidth <= 880) {
+      const wasOpen = shell.classList.contains('nav-mobile-open');
+      closeModals();
+      if (!wasOpen) {
+        scrim.classList.add('is-open');
+        shell.classList.add('nav-mobile-open');
+      }
+      return;
+    }
+    const next = !store.get('navExpanded');
+    store.set('navExpanded', next);
+    shell.classList.toggle('nav-compact', !next);
   };
 
   // Integrated TitleBar + WinUI 3 AutoSuggestBox
@@ -108,6 +124,10 @@ export function mountFluent2Shell(route) {
     if (e.key === 'Enter' && searchInp.value.trim()) location.href = `search.php?keyword=${encodeURIComponent(searchInp.value.trim())}`;
   });
 
+  const syncThemeBtnIcon = () => {
+    const mode = resolveColorMode(store.get('colorMode'));
+    themeBtn.innerHTML = icon(mode === 'dark' ? 'light_mode' : 'dark_mode');
+  };
   const themeBtn = el('button', {
     type: 'button',
     className: 'fl-icon-btn',
@@ -117,19 +137,18 @@ export function mountFluent2Shell(route) {
       const next = resolveColorMode(store.get('colorMode')) === 'dark' ? 'light' : 'dark';
       store.set('colorMode', next);
       applyThemeAttrs();
-      themeBtn.innerHTML = icon(next === 'dark' ? 'light_mode' : 'dark_mode');
+      syncThemeBtnIcon();
     }
+  });
+  store.onChange((_, key) => {
+    if (key === 'colorMode' || key === '*') syncThemeBtnIcon();
   });
 
   const spText = formatSp(userCtx.sp);
   const titlebar = el('header', { className: 'fl-titlebar' }, [
     el('button', {
-      type: 'button', className: 'fl-icon-btn', title: '折叠 / 展开导航 ([)', html: icon('menu'),
-      onClick: () => {
-        const next = !store.get('navExpanded');
-        store.set('navExpanded', next);
-        shell.classList.toggle('nav-compact', !next);
-      }
+      type: 'button', className: 'fl-icon-btn', title: '折叠 / 展开导航 (B)', html: icon('menu'),
+      onClick: toggleNav
     }),
     el('a', { className: 'fl-brand', href: 'index.php', title: '返回 南+ 首页' }, [
       el('span', { html: brandLogoSvg(), style: 'display:inline-flex;' }),
@@ -182,14 +201,14 @@ export function mountFluent2Shell(route) {
     el('a', { className: `fl-nav-item ${route.type === 'search' ? 'is-active' : ''}`, href: 'search.php', html: `${icon('search')}<span class="fl-nav-label">全站搜索</span>` }),
     el('a', { className: `fl-nav-item ${route.type === 'tasks' ? 'is-active' : ''}`, href: 'plugin.php?H_name-tasks.html', html: `${icon('task')}<span class="fl-nav-label">社区任务</span>` }),
     el('div', { className: 'fl-nav-heading', text: '常用版块' }),
-    ...quickBoards.map((b) => el('a', { className: 'fl-nav-item', href: b.href, html: `${icon(b.icon || 'forum')}<span class="fl-nav-label">${b.name}</span>` })),
+    ...quickBoards.map((b) => el('a', { className: 'fl-nav-item', href: b.href, html: `${icon(b.icon || 'forum')}<span class="fl-nav-label">${escapeHtml(b.name)}</span>` })),
     forumTree.length ? el('div', { className: 'fl-nav-heading', text: '版块目录 (TreeView)' }) : null,
     treeWrap,
     el('div', { className: 'fl-nav-heading', text: '个人中心' }),
     el('a', { className: `fl-nav-item ${route.type === 'user' ? 'is-active' : ''}`, href: userCtx.userHref, html: `${icon('person')}<span class="fl-nav-label">个人主页</span>` }),
     el('a', { className: `fl-nav-item ${route.type === 'message' ? 'is-active' : ''}`, href: 'message.php', html: `${icon('mail')}<span class="fl-nav-label">短消息${userCtx.hasUnreadMsg ? ' ●' : ''}</span>` }),
     el('a', { className: `fl-nav-item ${route.type === 'profile' ? 'is-active' : ''}`, href: 'profile.php', html: `${icon('settings')}<span class="fl-nav-label">账号设置</span>` }),
-    el('a', { className: `fl-nav-item ${route.type === 'userpay' ? 'is-active' : ''}`, href: 'userpay.php', html: `${icon('coins')}<span class="fl-nav-label">积分钱包${spText ? ` (${spText})` : ''}</span>` })
+    el('a', { className: `fl-nav-item ${route.type === 'userpay' ? 'is-active' : ''}`, href: 'userpay.php', html: `${icon('coins')}<span class="fl-nav-label">积分钱包${spText ? ` (${escapeHtml(spText)})` : ''}</span>` })
   ]);
 
   const mainEl = el('main', { className: 'fl-main' });
@@ -229,14 +248,19 @@ export function mountFluent2Shell(route) {
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchInp.focus(); renderSuggest(searchInp.value); return; }
     if (e.key === 'Escape') { if (Lightbox.isOpen()) Lightbox.close(); else closeModals(); return; }
+    if (Lightbox.isOpen()) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); Lightbox.step(-1); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); Lightbox.step(1); return; }
+    }
     if (isEditableTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '/') { e.preventDefault(); searchInp.focus(); renderSuggest(searchInp.value); }
-    else if (e.key === '[') {
-      e.preventDefault();
-      const next = !store.get('navExpanded');
-      store.set('navExpanded', next);
-      shell.classList.toggle('nav-compact', !next);
+    else if (e.key === 'b' || e.key === 'B') { e.preventDefault(); toggleNav(); }
+    else if (e.key === 't' || e.key === 'T') { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    else if ((e.key === 'r' || e.key === 'R') && route.type === 'read') {
+      const qr = qs('#sp-fl2-qreply textarea');
+      if (qr) { qr.scrollIntoView({ behavior: 'smooth', block: 'center' }); qr.focus(); }
     }
+    else if (e.key === '[' && activePag?.prevHref) { location.href = activePag.prevHref; }
     else if (e.key === ']' && activePag?.nextHref) { location.href = activePag.nextHref; }
   });
 

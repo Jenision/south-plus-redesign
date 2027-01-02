@@ -313,10 +313,12 @@ html[data-lg-theme="dark"] .lg-badge-warn { color: #FCD34D; }
 .lg-lightbox {
   position: fixed; inset: 0; z-index: 985; background: rgba(8, 10, 16, 0.90); backdrop-filter: blur(18px);
   display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px;
+  overflow: auto;
 }
 .lg-lightbox.is-open { display: flex; }
-.lg-lightbox img { max-width: 92vw; max-height: 82vh; object-fit: contain; border-radius: 14px; cursor: zoom-in; }
+.lg-lightbox img { max-width: 92vw; max-height: 82vh; object-fit: contain; border-radius: 14px; cursor: zoom-in; margin: auto; flex-shrink: 0; }
 .lg-lightbox img.is-zoomed { max-width: none; max-height: none; cursor: zoom-out; }
+.lg-lightbox-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 999px; background: rgba(12, 16, 24, 0.72); flex-shrink: 0; }
 
 .lg-native-host { background: var(--lg-card-bg); border: 1px solid var(--lg-sep); border-radius: 20px; padding: 16px 18px; overflow-x: auto; }
 .lg-native-host table { width: 100%; border-collapse: collapse; background: transparent !important; color: inherit !important; }
@@ -330,7 +332,7 @@ html[data-lg-theme="dark"] .lg-badge-warn { color: #FCD34D; }
   background: var(--lg-accent) !important; color: var(--lg-accent-fg) !important;
   border: none !important; border-radius: 999px !important; padding: 8px 18px !important; font-weight: 700 !important; cursor: pointer;
 }
-.lg-native-host #set-content-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+.lg-native-host #set-content-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; }
 .lg-native-host .set-content-left, .lg-native-host .set-content-right { float: none !important; width: auto !important; margin: 0 !important; }
 .lg-native-host th, .lg-native-host td { word-break: normal; overflow-wrap: break-word; }
 
@@ -342,6 +344,7 @@ html[data-lg-theme="dark"] .lg-badge-warn { color: #FCD34D; }
 
 @media (max-width: 920px) {
   .lg-sidebar { transform: translateX(-270px); opacity: 0; pointer-events: none; }
+  #sp-lg-shell.sidebar-mobile-open .lg-sidebar { transform: translateX(0); opacity: 1; pointer-events: auto; z-index: 960; }
   .lg-main-col { margin-left: 0; }
   .lg-topbar { margin: 10px 12px 0; }
   .lg-content-wrap { padding: 12px 12px 96px; }

@@ -212,18 +212,26 @@ export function createForumDrawer(forumTree, userCtx, onClose) {
 export function createSettingsDialog(onClose) {
   const seg = (key, opts) => {
     const wrap = el('div', { className: 'm3-segmented' });
+    const buttons = [];
     opts.forEach(({ val, label }) => {
       const btn = el('button', {
         type: 'button',
         className: `m3-seg-btn ${store.get(key) === val ? 'is-active' : ''}`,
+        dataset: { val },
         text: label,
         onClick: () => {
           store.set(key, val);
           applyThemeAttrs();
-          qsa('.m3-seg-btn', wrap).forEach((b) => b.classList.toggle('is-active', b === btn));
         }
       });
+      buttons.push(btn);
       wrap.appendChild(btn);
+    });
+    store.onChange((_, changedKey) => {
+      if (changedKey === key || changedKey === '*') {
+        const cur = store.get(key);
+        buttons.forEach((b) => b.classList.toggle('is-active', b.dataset.val === cur));
+      }
     });
     return wrap;
   };

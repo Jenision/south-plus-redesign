@@ -37,7 +37,7 @@ export const Lightbox = {
     this.openLink = el('a', { className: 'fl-icon-btn', target: '_blank', rel: 'noopener', style: 'color:#fff;', title: '打开原图', html: icon('open_new') });
     this.root = el('div', { className: 'fl-lightbox', id: 'sp-fl2-lightbox' }, [
       this.imgEl,
-      el('div', { style: 'display:flex;align-items:center;gap:8px;' }, [
+      el('div', { className: 'fl-lightbox-bar' }, [
         el('button', { type: 'button', className: 'fl-icon-btn', style: 'color:#fff;', html: icon('chevron_left'), onClick: () => this.step(-1) }),
         this.counterEl,
         el('button', { type: 'button', className: 'fl-icon-btn', style: 'color:#fff;', html: icon('chevron_right'), onClick: () => this.step(1) }),
@@ -104,19 +104,27 @@ export function renderPagination(pag) {
 export function createSettingsDrawer(onClose) {
   const seg = (key, opts) => {
     const wrap = el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' });
+    const buttons = [];
     opts.forEach(({ val, label }) => {
       const btn = el('button', {
         type: 'button',
         className: `fl-btn ${store.get(key) === val ? 'fl-btn-accent' : ''}`,
+        dataset: { val },
         style: 'flex:1;',
         text: label,
         onClick: () => {
           store.set(key, val);
           applyThemeAttrs();
-          qsa('button', wrap).forEach((b) => b.classList.toggle('fl-btn-accent', b === btn));
         }
       });
+      buttons.push(btn);
       wrap.appendChild(btn);
+    });
+    store.onChange((_, changedKey) => {
+      if (changedKey === key || changedKey === '*') {
+        const cur = store.get(key);
+        buttons.forEach((b) => b.classList.toggle('fl-btn-accent', b.dataset.val === cur));
+      }
     });
     return wrap;
   };

@@ -123,6 +123,10 @@ export function mountMd3eShell(route) {
     }
   });
 
+  const syncThemeToggleIcon = () => {
+    const mode = resolveColorMode(store.get('colorMode'));
+    themeToggleBtn.innerHTML = icon(mode === 'dark' ? 'light_mode' : 'dark_mode');
+  };
   const themeToggleBtn = el('button', {
     type: 'button',
     className: 'm3-icon-btn is-tonal',
@@ -132,8 +136,11 @@ export function mountMd3eShell(route) {
       const next = resolveColorMode(store.get('colorMode')) === 'dark' ? 'light' : 'dark';
       store.set('colorMode', next);
       applyThemeAttrs();
-      themeToggleBtn.innerHTML = icon(next === 'dark' ? 'light_mode' : 'dark_mode');
+      syncThemeToggleIcon();
     }
+  });
+  store.onChange((_, key) => {
+    if (key === 'colorMode' || key === '*') syncThemeToggleIcon();
   });
 
   const userPop = el('div', { className: 'm3-popover', id: 'sp-md3e-user-pop' });
@@ -167,6 +174,7 @@ export function mountMd3eShell(route) {
   ]);
 
   const topbar = el('header', { className: 'm3-topbar' }, [
+    el('button', { type: 'button', className: 'm3-icon-btn is-tonal m3-mobile-menu-btn', title: '打开版块目录', html: icon('menu'), onClick: openDrawer }),
     el('a', { className: 'm3-brand', href: 'index.php', html: `${BRAND_LOGO_SVG}<span>南+</span>` }),
     el('div', { className: 'm3-search-pill' }, [
       el('span', { html: icon('search'), style: 'opacity:.65;display:inline-flex;' }),
@@ -227,6 +235,10 @@ export function mountMd3eShell(route) {
       if (Lightbox.isOpen()) Lightbox.close();
       else closeModals();
       return;
+    }
+    if (Lightbox.isOpen()) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); Lightbox.step(-1); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); Lightbox.step(1); return; }
     }
     if (isEditableTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '/') { e.preventDefault(); searchInp.focus(); }

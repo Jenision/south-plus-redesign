@@ -36,6 +36,20 @@ export function toSameOriginUrl(relOrAbs) {
   }
 }
 
+export function classifyFavorResponse(txt, httpOk = true) {
+  const clean = String(txt || '').trim();
+  if (/未登录|没有登录|请先登录|请登录|失败|错误|非法|无权|没有权限|不存在|无法|不能/.test(clean)) {
+    return { ok: false, message: clean || '收藏请求未生效，请先登录' };
+  }
+  if (/已收藏|已经收藏|重复/.test(clean)) {
+    return { ok: true, duplicate: true, message: clean || '该主题已在收藏夹中' };
+  }
+  if (/成功|收藏/.test(clean)) {
+    return { ok: true, duplicate: false, message: clean || '已加入个人收藏' };
+  }
+  return { ok: false, message: clean || (httpOk ? '收藏请求未生效，请先登录' : '收藏请求失败') };
+}
+
 export async function favorThread(tid, { onNotify, onDone } = {}) {
   if (!tid) return false;
   const verify = getVerifyHash();
@@ -43,17 +57,13 @@ export async function favorThread(tid, { onNotify, onDone } = {}) {
   try {
     const res = await fetch(url, { credentials: 'include' });
     const txt = parseAjaxText(await res.text());
-    if (/已收藏|已经收藏|重复/.test(txt)) {
+    const result = classifyFavorResponse(txt, res.ok);
+    if (result.ok) {
       onDone?.(true);
-      onNotify?.(txt || '该主题已在收藏夹中');
+      onNotify?.(result.message);
       return true;
     }
-    if (/成功|收藏/.test(txt) || res.ok) {
-      onDone?.(true);
-      onNotify?.(txt || '已加入个人收藏');
-      return true;
-    }
-    onNotify?.(txt || '收藏请求未生效，请先登录');
+    onNotify?.(result.message);
     return false;
   } catch (_) {
     onNotify?.('网络异常，收藏失败');
@@ -95,11 +105,12 @@ export function parseDocumentWriteFeed(scriptText) {
   const items = [];
   const seen = new Set();
   const normalized = String(scriptText || '').replace(/\\(["'])/g, '$1');
-  const tmp = typeof document !== 'undefined' ? document.createElement('div') : null;
+  const tmp = typeof document !== 'undefined' ? document.createElement('textarea') : null;
   for (const m of normalized.matchAll(/<a\s+[^>]*href=(?:['"]([^'"]+)['"]|([^\s>]+))[^>]*>([\s\S]*?)<\/a>/gi)) {
     const href = m[1] || m[2] || '';
     const raw = m[3] || '';
-    const title = cleanFeedTitle(tmp ? ((tmp.innerHTML = raw), tmp.textContent) : raw.replace(/<[^>]+>/g, ''));
+    const stripped = raw.replace(/<[^>]+>/g, '');
+    const title = cleanFeedTitle(tmp ? ((tmp.innerHTML = stripped), tmp.value) : stripped);
     if (!title || !href) continue;
     const key = parseTidFromHref(href) || href;
     if (seen.has(key)) continue;

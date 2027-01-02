@@ -1,4 +1,4 @@
-import { el, qs, qsa, escapeHtml, htmlToLines } from '../../shared/dom.js';
+import { el, qs, qsa, escapeHtml, htmlToLines, copyText, scrollToHashFloor } from '../../shared/dom.js';
 import { favorThread, toggleForumShortcut, createFeedsController } from '../../shared/ajax.js';
 import {
   extractIndexData, extractForumHeaderData, extractThreadListData, extractThreadWallData,
@@ -327,12 +327,20 @@ export function renderReadPage(mount) {
 
   // Sticky Contextual WinUI 3 CommandBar
   const fontWrap = el('div', { style: 'display:inline-flex;gap:3px;' });
+  const fontBtns = [];
   [{ k: 'small', l: '小' }, { k: 'medium', l: '中' }, { k: 'large', l: '大' }].forEach(({ k, l }) => {
     const btn = el('button', {
-      type: 'button', className: `fl-btn ${store.get('fontSize') === k ? 'fl-btn-accent' : 'fl-btn-subtle'}`, text: l,
-      onClick: () => { store.set('fontSize', k); applyThemeAttrs(); qsa('button', fontWrap).forEach((b) => { b.className = `fl-btn ${b === btn ? 'fl-btn-accent' : 'fl-btn-subtle'}`; }); }
+      type: 'button', className: `fl-btn ${store.get('fontSize') === k ? 'fl-btn-accent' : 'fl-btn-subtle'}`, dataset: { val: k }, text: l,
+      onClick: () => { store.set('fontSize', k); applyThemeAttrs(); }
     });
+    fontBtns.push(btn);
     fontWrap.appendChild(btn);
+  });
+  store.onChange((_, key) => {
+    if (key === 'fontSize' || key === '*') {
+      const cur = store.get('fontSize');
+      fontBtns.forEach((b) => { b.className = `fl-btn ${b.dataset.val === cur ? 'fl-btn-accent' : 'fl-btn-subtle'}`; });
+    }
   });
 
   mount.appendChild(el('div', { className: 'fl-commandbar', role: 'toolbar', 'aria-label': '帖子命令栏' }, [
@@ -341,7 +349,15 @@ export function renderReadPage(mount) {
       data.nextThreadHref ? el('a', { className: 'fl-btn fl-btn-subtle', href: data.nextThreadHref, html: `<span>下一主题</span>${icon('chevron_right')}` }) : null,
       data.opOnlyHref ? el('a', { className: 'fl-btn fl-btn-subtle', href: data.opOnlyHref, html: `${icon('eye')}<span>只看楼主</span>` }) : null,
       data.tid ? el('button', { type: 'button', className: 'fl-btn fl-btn-subtle', html: `${icon('bookmark')}<span>收藏</span>`, onClick: () => favorThread(data.tid, { onNotify: showToast }) }) : null,
-      el('button', { type: 'button', className: 'fl-btn fl-btn-subtle', html: `${icon('copy')}<span>复制链接</span>`, onClick: () => { navigator.clipboard?.writeText(location.href).catch(() => {}); showToast('已复制帖子链接'); } }),
+      el('button', {
+        type: 'button',
+        className: 'fl-btn fl-btn-subtle',
+        html: `${icon('copy')}<span>复制链接</span>`,
+        onClick: async () => {
+          const ok = await copyText(location.href);
+          showToast(ok ? '已复制帖子链接' : '复制失败，请手动复制地址栏');
+        }
+      }),
       data.printHref ? el('a', { className: 'fl-icon-btn', href: data.printHref, title: '打印', html: icon('print') }) : null
     ]),
     el('div', { style: 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;' }, [
@@ -449,11 +465,23 @@ export function renderReadPage(mount) {
   if (botPag) mount.appendChild(botPag);
 
   if (data.quickReplyForm) {
+    const ta = qs('textarea', data.quickReplyForm);
+    ta?.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        data.quickReplyForm.requestSubmit?.() || data.quickReplyForm.submit();
+      }
+    });
     mount.appendChild(el('section', { className: 'fl-native-host', id: 'sp-fl2-qreply' }, [
-      el('strong', { text: '快速回复', style: 'display:block;font-size:15px;margin-bottom:10px;' }),
+      el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;' }, [
+        el('strong', { text: '快速回复', style: 'font-size:15px;' }),
+        el('span', { className: 'fl-kbd', text: 'Ctrl/⌘ + Enter 提交' })
+      ]),
       data.quickReplyForm
     ]));
   }
+  requestAnimationFrame(() => scrollToHashFloor());
+  window.addEventListener('hashchange', () => scrollToHashFloor());
   return data.pagination;
 }
 

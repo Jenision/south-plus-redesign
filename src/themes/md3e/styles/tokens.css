@@ -137,4 +137,8 @@ html.sp-md3e-ready body {
 }
 html.sp-md3e-ready #wrapA,
 html.sp-md3e-ready #footer,
-html.sp-md3e-ready #toptool { display: none !important; }
+html.sp-md3e-ready #toptool,
+html.sp-md3e-ready #u-wrap,
+html.sp-md3e-ready #set-wrap,
+html.sp-md3e-ready #u-header,
+html.sp-md3e-ready #u-footer { display: none !important; }

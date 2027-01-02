@@ -1,4 +1,4 @@
-import { el, qs, qsa, isEditableTarget, triggerNativePeacemaker, resolveColorMode } from '../../shared/dom.js';
+import { el, qs, qsa, escapeHtml, isEditableTarget, triggerNativePeacemaker, resolveColorMode } from '../../shared/dom.js';
 import { extractUserContext, extractForumTree, extractBreadcrumbs } from '../../shared/parsers.js';
 import { store, forumTreeCache, userProfileCache, icon, optics, applyThemeAttrs, BRAND_LOGO_SVG, DEFAULT_QUICK_BOARDS } from './state.js';
 import { showToast, Lightbox, closeAllPopovers, createControlCenter, createSpotlight, createForumDrawer } from './overlays.js';
@@ -39,6 +39,7 @@ export function mountLiquidGlassShell(route) {
     controlCenter.classList.remove('is-open');
     spotlightObj.root.classList.remove('is-open');
     forumDrawer.classList.remove('is-open');
+    shell.classList.remove('sidebar-mobile-open');
     closeAllPopovers();
   };
   scrim.addEventListener('click', closeModals);
@@ -71,6 +72,16 @@ export function mountLiquidGlassShell(route) {
   };
 
   const toggleSidebar = () => {
+    if (window.innerWidth <= 920) {
+      const wasOpen = shell.classList.contains('sidebar-mobile-open');
+      closeModals();
+      if (!wasOpen) {
+        scrim.classList.add('is-open');
+        shell.classList.add('sidebar-mobile-open');
+        setTimeout(() => optics.refresh(sidebar), 100);
+      }
+      return;
+    }
     const next = !store.get('sidebarOpen');
     store.set('sidebarOpen', next);
     shell.classList.toggle('sidebar-collapsed', !next);
@@ -106,7 +117,7 @@ export function mountLiquidGlassShell(route) {
     el('a', { className: `lg-side-item ${route.type === 'user' || route.type === 'profile' ? 'is-active' : ''}`, href: userCtx.userHref, html: `${icon('person')}<span>${userCtx.loggedIn ? '个人中心' : '登录 / 注册'}</span>` }),
     el('div', { className: 'lg-side-divider' }),
     el('div', { className: 'lg-side-section', text: '常用版块' }),
-    ...quickBoards.map((b) => el('a', { className: 'lg-side-item', href: b.href, html: `${icon('star')}<span>${b.name}</span>` })),
+    ...quickBoards.map((b) => el('a', { className: 'lg-side-item', href: b.href, html: `${icon('star')}<span>${escapeHtml(b.name)}</span>` })),
     el('div', { style: 'flex:1;' }),
     el('div', { className: 'lg-side-divider' }),
     el('button', { type: 'button', className: 'lg-side-item', html: `${icon('shield')}<span>屏蔽配置</span>`, onClick: () => { if (!triggerNativePeacemaker()) showToast('当前页无原站屏蔽挂点'); } }),
@@ -128,6 +139,10 @@ export function mountLiquidGlassShell(route) {
     if (e.key === 'Enter' && searchInp.value.trim()) location.href = `search.php?keyword=${encodeURIComponent(searchInp.value.trim())}`;
   });
 
+  const syncThemeBtnIcon = () => {
+    const mode = resolveColorMode(store.get('colorMode'));
+    themeBtn.innerHTML = icon(mode === 'dark' ? 'light_mode' : 'dark_mode');
+  };
   const themeBtn = el('button', {
     type: 'button', className: 'lg-icon-btn', title: '切换明暗主题',
     html: icon(resolveColorMode(store.get('colorMode')) === 'dark' ? 'light_mode' : 'dark_mode'),
@@ -135,9 +150,12 @@ export function mountLiquidGlassShell(route) {
       const next = resolveColorMode(store.get('colorMode')) === 'dark' ? 'light' : 'dark';
       store.set('colorMode', next);
       applyThemeAttrs();
-      themeBtn.innerHTML = icon(next === 'dark' ? 'light_mode' : 'dark_mode');
-      optics.refresh();
+      syncThemeBtnIcon();
+      optics.onConfigChange();
     }
+  });
+  store.onChange((_, key) => {
+    if (key === 'colorMode' || key === '*') syncThemeBtnIcon();
   });
 
   const spText = userCtx.sp ? (/[a-z]/i.test(userCtx.sp) ? userCtx.sp : `${userCtx.sp} SP`) : '';
@@ -219,6 +237,10 @@ export function mountLiquidGlassShell(route) {
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSpotlight(); return; }
     if (e.key === 'Escape') { if (Lightbox.isOpen()) Lightbox.close(); else closeModals(); return; }
+    if (Lightbox.isOpen()) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); Lightbox.step(-1); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); Lightbox.step(1); return; }
+    }
     if (isEditableTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '/') { e.preventDefault(); searchInp.focus(); }
     else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); forumDrawer.classList.contains('is-open') ? closeModals() : openDrawer(); }

@@ -1,4 +1,4 @@
-import { el, qs, qsa, escapeHtml, htmlToLines } from '../../shared/dom.js';
+import { el, qs, qsa, escapeHtml, htmlToLines, copyText, scrollToHashFloor } from '../../shared/dom.js';
 import { favorThread, toggleForumShortcut, createFeedsController } from '../../shared/ajax.js';
 import {
   extractIndexData,
@@ -388,18 +388,26 @@ export function renderReadPage(mount) {
   const data = extractReadData(document, SHELL_SEL);
 
   const fontSeg = el('div', { className: 'm3-segmented' });
+  const fontBtns = [];
   [{ k: 'small', l: '小' }, { k: 'medium', l: '中' }, { k: 'large', l: '大' }].forEach(({ k, l }) => {
     const btn = el('button', {
       type: 'button',
       className: `m3-seg-btn ${store.get('fontSize') === k ? 'is-active' : ''}`,
+      dataset: { val: k },
       text: l,
       onClick: () => {
         store.set('fontSize', k);
         applyThemeAttrs();
-        qsa('.m3-seg-btn', fontSeg).forEach((b) => b.classList.toggle('is-active', b === btn));
       }
     });
+    fontBtns.push(btn);
     fontSeg.appendChild(btn);
+  });
+  store.onChange((_, key) => {
+    if (key === 'fontSize' || key === '*') {
+      const cur = store.get('fontSize');
+      fontBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.val === cur));
+    }
   });
 
   mount.appendChild(el('section', { className: 'm3-thread-hero' }, [
@@ -411,7 +419,15 @@ export function renderReadPage(mount) {
         data.nextThreadHref ? el('a', { className: 'm3-btn m3-btn-sm m3-btn-outlined', href: data.nextThreadHref, html: `<span>下一主题</span>${icon('chevron_right')}` }) : null,
         data.opOnlyHref ? el('a', { className: 'm3-btn m3-btn-sm m3-btn-tonal', href: data.opOnlyHref, html: `${icon('eye')}<span>只看楼主</span>` }) : null,
         data.tid ? el('button', { type: 'button', className: 'm3-btn m3-btn-sm m3-btn-tonal', html: `${icon('bookmark')}<span>收藏主题</span>`, onClick: () => favorThread(data.tid, { onNotify: showSnackbar }) }) : null,
-        el('button', { type: 'button', className: 'm3-btn m3-btn-sm', html: `${icon('copy')}<span>复制链接</span>`, onClick: () => { navigator.clipboard?.writeText(location.href).catch(() => {}); showSnackbar('已复制帖子链接'); } }),
+        el('button', {
+          type: 'button',
+          className: 'm3-btn m3-btn-sm',
+          html: `${icon('copy')}<span>复制链接</span>`,
+          onClick: async () => {
+            const ok = await copyText(location.href);
+            showSnackbar(ok ? '已复制帖子链接' : '复制失败，请手动复制地址栏');
+          }
+        }),
         data.printHref ? el('a', { className: 'm3-icon-btn is-tonal', href: data.printHref, title: '打印 / 简版', html: icon('print') }) : null
       ]),
       el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;' }, [
@@ -549,11 +565,23 @@ export function renderReadPage(mount) {
   if (botPag) mount.appendChild(botPag);
 
   if (data.quickReplyForm) {
+    const ta = qs('textarea', data.quickReplyForm);
+    ta?.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        data.quickReplyForm.requestSubmit?.() || data.quickReplyForm.submit();
+      }
+    });
     mount.appendChild(el('section', { className: 'm3-qreply-card m3-native-host', id: 'sp-md3e-qreply' }, [
-      el('h3', { text: '快速回复', style: 'margin:0 0 12px;font-family:var(--md-font-brand);font-size:16px;' }),
+      el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;' }, [
+        el('h3', { text: '快速回复', style: 'margin:0;font-family:var(--md-font-brand);font-size:16px;' }),
+        el('span', { className: 'm3-kbd', text: 'Ctrl/⌘ + Enter 提交' })
+      ]),
       data.quickReplyForm
     ]));
   }
+  requestAnimationFrame(() => scrollToHashFloor());
+  window.addEventListener('hashchange', () => scrollToHashFloor());
   return data.pagination;
 }
 

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 
 import { detectRoute } from '../src/shared/route.js';
 import { migrateLegacyPrefs } from '../src/shared/store.js';
-import { parseFidFromHref, parseTidFromHref, escapeHtml } from '../src/shared/dom.js';
-import { parseAjaxText, parseDocumentWriteFeed } from '../src/shared/ajax.js';
+import { parseFidFromHref, parseTidFromHref, escapeHtml, isHtmlDocument, scrollToHashFloor } from '../src/shared/dom.js';
+import { parseAjaxText, parseDocumentWriteFeed, classifyFavorResponse } from '../src/shared/ajax.js';
 import { parseSmartTitle, extractPagination, extractReadData } from '../src/shared/parsers.js';
 import { computeSnellDeflection } from '../src/themes/liquid-glass/optics.js';
 
@@ -212,6 +212,78 @@ test('extractReadData preserves clickable editHref from .tiptop .bianji', () => 
   assert.equal(res.floors.length, 1);
   assert.equal(res.floors[0].editHref, 'post.php?action-modify-fid-9-tid-3023443-pid-tpc-article-0.html');
   assert.equal(res.floors[0].bianjiText, '');
+});
+
+test('detectRoute prevents message/profile and guest-login misdetection', () => {
+  // message.php sharing #set-menu link to profile.php?action-modify must stay message
+  const msgDoc = makeMockDoc({
+    '#set-wrap': {},
+    '#set-menu a[href*="profile.php?action-modify"]': {}
+  });
+  assert.equal(detectRoute(msgDoc, { pathname: '/message.php', href: 'https://south-plus.net/message.php' }).type, 'message');
+
+  // Guest homepage with embedded mini login form must stay index
+  const guestIndexDoc = makeMockDoc({
+    '#wrapA': {},
+    'form[name="login"]': {},
+    'tbody[id^="cate_"] tr[id^="fid_"]': {}
+  });
+  assert.equal(detectRoute(guestIndexDoc, { pathname: '/index.php', href: 'https://south-plus.net/index.php' }).type, 'index');
+  assert.equal(detectRoute(guestIndexDoc, { pathname: '/custom-rewrite', href: 'https://south-plus.net/custom-rewrite' }).type, 'index');
+
+  // search.php returning POST results table must resolve to search_results
+  const searchResultsDoc = makeMockDoc({
+    '#wrapA': {},
+    '#main .t table': {
+      textContent: '主题列表 测试结果',
+      querySelector: (sel) => (sel === 'tr.tr2' ? { textContent: '状态 标题 版块 作者' } : null)
+    }
+  });
+  assert.equal(detectRoute(searchResultsDoc, { pathname: '/search.php', href: 'https://south-plus.net/search.php' }).type, 'search_results');
+});
+
+test('classifyFavorResponse rejects HTTP 200 error messages and accepts real success/duplicate', () => {
+  assert.equal(classifyFavorResponse('您还没有登录，无法执行此操作', true).ok, false);
+  assert.equal(classifyFavorResponse('非法请求，收藏失败', true).ok, false);
+  assert.equal(classifyFavorResponse('', true).ok, false);
+
+  const dup = classifyFavorResponse('该主题已经收藏过了', true);
+  assert.equal(dup.ok, true);
+  assert.equal(dup.duplicate, true);
+
+  const ok = classifyFavorResponse('收藏成功！', true);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.duplicate, false);
+});
+
+test('isHtmlDocument, escapeHtml, and scrollToHashFloor handle edge cases safely', () => {
+  assert.equal(isHtmlDocument({ contentType: 'text/html' }), true);
+  assert.equal(isHtmlDocument({ contentType: 'application/xhtml+xml' }), true);
+  assert.equal(isHtmlDocument({ contentType: '' }), true);
+  assert.equal(isHtmlDocument({ contentType: 'application/xml' }), false);
+  assert.equal(isHtmlDocument({ contentType: 'image/png' }), false);
+
+  assert.equal(escapeHtml(`'test' & "ok"`), '&#39;test&#39; &amp; &quot;ok&quot;');
+
+  let scrolledId = '';
+  const floor1 = { id: 'sp-floor-12345', scrollIntoView: () => { scrolledId = 'sp-floor-12345'; } };
+  const floorLast = { id: 'sp-floor-99999', scrollIntoView: () => { scrolledId = 'sp-floor-99999'; } };
+  const fakeDoc = {
+    getElementById: (id) => (id === 'sp-floor-12345' ? floor1 : null),
+    querySelectorAll: (sel) => (sel === '[id^="sp-floor-"]' ? [floor1, floorLast] : [])
+  };
+  assert.equal(scrollToHashFloor(fakeDoc, { hash: '#12345' }), true);
+  assert.equal(scrolledId, 'sp-floor-12345');
+  assert.equal(scrollToHashFloor(fakeDoc, { hash: '#a' }), true);
+  assert.equal(scrolledId, 'sp-floor-99999');
+  assert.equal(scrollToHashFloor(fakeDoc, { hash: '' }), false);
+});
+
+test('parseDocumentWriteFeed strips embedded HTML tags safely', () => {
+  const sample = `document.write("<a href='read.php?tid-42.html'><img src=x onerror=alert(1)>安全标题</a>");`;
+  const items = parseDocumentWriteFeed(sample);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, '安全标题');
 });
 
 
