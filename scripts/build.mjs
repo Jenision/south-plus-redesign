@@ -37,8 +37,11 @@ const COMMON_MATCHES = [
 const COMMON_EXCLUDES = [
   '*://*/simple/*',
   '*://*/rss.php*',
-  '*://*/pw_ajax.php*'
+  '*://*/pw_ajax.php*',
+  '*://*/ck.php*'
 ];
+
+const svgDataIcon = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace(/\s+/g, ' ').trim())}`;
 
 const TARGETS = [
   {
@@ -46,6 +49,7 @@ const TARGETS = [
     name: 'South Plus MD3E — 南+ Material Design 3 Expressive',
     namespace: 'https://south-plus.net/md3e',
     description: '将南+ (South Plus / North Plus 等镜像站) 重构为 Google Material Design 3 Expressive (MD3E) 视觉风格与现代交互操作逻辑',
+    icon: svgDataIcon('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="10" fill="#B33B5F"/><path d="M16 7.2L17.9 12.1L22.8 14L17.9 15.9L16 20.8L14.1 15.9L9.2 14L14.1 12.1Z" fill="#FFF"/><circle cx="22.5" cy="22.5" r="4.8" fill="#FFDCBE"/><path d="M22.5 20.2V24.8M20.2 22.5H24.8" stroke="#2D1600" stroke-width="1.9" stroke-linecap="round"/></svg>'),
     entry: 'src/themes/md3e/index.js',
     outfile: 'dist/south-plus-md3e.user.js'
   },
@@ -54,6 +58,7 @@ const TARGETS = [
     name: 'South Plus Liquid Glass — 南+ 苹果液态玻璃重构',
     namespace: 'https://south-plus.net/liquid-glass',
     description: '将南+ (South Plus / North Plus 等镜像站) 全面重构为 Apple Liquid Glass (macOS Tahoe 26 / iOS 26 HIG) 真实光学折射材质与交互体验',
+    icon: svgDataIcon('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2E6BFF"/><stop offset="100%" stop-color="#64D2FF"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="9" fill="url(#g)"/><path d="M16 7.5L17.9 12.6L23 14.5L17.9 16.4L16 21.5L14.1 16.4L9 14.5L14.1 12.6Z" fill="#FFF"/><circle cx="23.2" cy="23.2" r="4.3" fill="#FFF"/><path d="M23.2 21.2V25.2M21.2 23.2H25.2" stroke="#2E6BFF" stroke-width="1.8" stroke-linecap="round"/></svg>'),
     entry: 'src/themes/liquid-glass/index.js',
     outfile: 'dist/south-plus-liquid-glass.user.js'
   },
@@ -62,6 +67,7 @@ const TARGETS = [
     name: 'South Plus Fluent 2 — 南+ 微软 Fluent 2 重构',
     namespace: 'https://south-plus.net/fluent2',
     description: '将南+ (South Plus / North Plus 等镜像站) 全面重构为 Microsoft Fluent 2 (Windows 11 Bloom Mica / WinUI 3) 视觉风格与交互体验',
+    icon: svgDataIcon('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3CC5FF"/><stop offset="52%" stop-color="#0F6CBD"/><stop offset="100%" stop-color="#2B3BA6"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="7.5" fill="url(#g)"/><rect x="7" y="7" width="7.5" height="7.5" rx="2.2" fill="#FFF" opacity="0.96"/><rect x="17.5" y="7" width="7.5" height="7.5" rx="2.2" fill="#FFF" opacity="0.72"/><rect x="7" y="17.5" width="7.5" height="7.5" rx="2.2" fill="#FFF" opacity="0.72"/><path d="M21.25 18.2V24.3M18.2 21.25H24.3" stroke="#FFF" stroke-width="2.4" stroke-linecap="round"/></svg>'),
     entry: 'src/themes/fluent2/index.js',
     outfile: 'dist/south-plus-fluent2.user.js'
   }
@@ -79,6 +85,7 @@ function buildBanner(target) {
 // @version      ${pkg.version}
 // @description  ${target.description}
 // @author       Jenision
+// @icon         ${target.icon}
 // @homepageURL  https://github.com/Jenision/south-plus-redesign
 // @supportURL   https://github.com/Jenision/south-plus-redesign/issues
 // @updateURL    ${rawUrl}
@@ -88,7 +95,6 @@ ${excludeLines}
 // @run-at       document-start
 // @grant        GM_getValue
 // @grant        GM_setValue
-// @grant        GM_addStyle
 // @grant        GM_registerMenuCommand
 // @license      MIT
 // ==/UserScript==

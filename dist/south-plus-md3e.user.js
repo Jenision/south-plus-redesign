@@ -4,6 +4,7 @@
 // @version      1.0.0-dev
 // @description  将南+ (South Plus / North Plus 等镜像站) 重构为 Google Material Design 3 Expressive (MD3E) 视觉风格与现代交互操作逻辑
 // @author       Jenision
+// @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%2210%22%20fill%3D%22%23B33B5F%22%2F%3E%3Cpath%20d%3D%22M16%207.2L17.9%2012.1L22.8%2014L17.9%2015.9L16%2020.8L14.1%2015.9L9.2%2014L14.1%2012.1Z%22%20fill%3D%22%23FFF%22%2F%3E%3Ccircle%20cx%3D%2222.5%22%20cy%3D%2222.5%22%20r%3D%224.8%22%20fill%3D%22%23FFDCBE%22%2F%3E%3Cpath%20d%3D%22M22.5%2020.2V24.8M20.2%2022.5H24.8%22%20stroke%3D%22%232D1600%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E
 // @homepageURL  https://github.com/Jenision/south-plus-redesign
 // @supportURL   https://github.com/Jenision/south-plus-redesign/issues
 // @updateURL    https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/dist/south-plus-md3e.user.js
@@ -35,10 +36,10 @@
 // @exclude      *://*/simple/*
 // @exclude      *://*/rss.php*
 // @exclude      *://*/pw_ajax.php*
+// @exclude      *://*/ck.php*
 // @run-at       document-start
 // @grant        GM_getValue
 // @grant        GM_setValue
-// @grant        GM_addStyle
 // @grant        GM_registerMenuCommand
 // @license      MIT
 // ==/UserScript==
