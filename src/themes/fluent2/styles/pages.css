@@ -118,6 +118,21 @@ html[data-fl-density="compact"] .fl-thread-row { padding: 8px 13px; }
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
 }
 .fl-buy-card.is-unlocked { background: rgba(16, 124, 16, 0.12); border-color: rgba(16, 124, 16, 0.30); }
+.fl-reply-banner {
+  margin: 10px 20px 0; padding: 6px 11px; border-radius: 6px;
+  background: var(--fl-tint); color: var(--fl-accent);
+  border: 1px solid color-mix(in srgb, var(--fl-accent) 22%, transparent);
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600;
+  text-align: left; max-width: calc(100% - 40px);
+}
+button.fl-reply-banner { cursor: pointer; transition: filter 0.12s; }
+button.fl-reply-banner:hover { filter: brightness(0.95); }
+.fl-qreply-target {
+  display: none; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 11px; margin-bottom: 10px; border-radius: 6px;
+  background: var(--fl-tint); color: var(--fl-accent); font-size: 12.5px; font-weight: 600;
+}
+.fl-qreply-target.is-visible { display: flex; }
 .fl-post-foot { padding: 8px 16px; border-top: 1px solid var(--fl-stroke); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 
 /* Subpages */

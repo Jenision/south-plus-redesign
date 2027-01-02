@@ -1,14 +1,14 @@
 // ==UserScript==
 // @name         South Plus MD3E — 南+ Material Design 3 Expressive
 // @namespace    https://south-plus.net/md3e
-// @version      1.0.0-dev
+// @version      1.0.0
 // @description  将南+ (South Plus / North Plus 等镜像站) 重构为 Google Material Design 3 Expressive (MD3E) 视觉风格与现代交互操作逻辑
 // @author       Jenision
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%2210%22%20fill%3D%22%23B33B5F%22%2F%3E%3Cpath%20d%3D%22M16%207.2L17.9%2012.1L22.8%2014L17.9%2015.9L16%2020.8L14.1%2015.9L9.2%2014L14.1%2012.1Z%22%20fill%3D%22%23FFF%22%2F%3E%3Ccircle%20cx%3D%2222.5%22%20cy%3D%2222.5%22%20r%3D%224.8%22%20fill%3D%22%23FFDCBE%22%2F%3E%3Cpath%20d%3D%22M22.5%2020.2V24.8M20.2%2022.5H24.8%22%20stroke%3D%22%232D1600%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E
 // @homepageURL  https://github.com/Jenision/south-plus-redesign
 // @supportURL   https://github.com/Jenision/south-plus-redesign/issues
-// @updateURL    https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/dist/south-plus-md3e.user.js
-// @downloadURL  https://raw.githubusercontent.com/Jenision/south-plus-redesign/dev/dist/south-plus-md3e.user.js
+// @updateURL    https://raw.githubusercontent.com/Jenision/south-plus-redesign/main/dist/south-plus-md3e.user.js
+// @downloadURL  https://raw.githubusercontent.com/Jenision/south-plus-redesign/main/dist/south-plus-md3e.user.js
 // @match        *://south-plus.net/*
 // @match        *://*.south-plus.net/*
 // @match        *://south-plus.org/*
@@ -58,7 +58,7 @@
   var forum_default = ".m3-toolbar-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}.m3-chip-strip{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.m3-sort-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.m3-select{height:34px;padding:0 12px;border-radius:var(--md-radius-sm);border:1px solid var(--md-outline);background:var(--md-surface-container-low);color:var(--md-on-surface);font-size:12.5px}.m3-thread-list{display:flex;flex-direction:column;gap:8px}html[data-sp-density=compact] .m3-thread-list{gap:4px}.m3-thread-row{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:var(--md-radius-md);background:var(--md-surface-container-lowest);border:1px solid var(--md-outline-variant);transition:background-color .15s,border-color .15s}html[data-sp-density=compact] .m3-thread-row{padding:9px 14px}.m3-thread-row:hover{background:var(--md-surface-container-low);border-color:var(--md-primary)}.m3-thread-status{width:36px;height:36px;border-radius:12px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:var(--md-surface-container-high);color:var(--md-on-surface-variant)}.m3-thread-status.is-pin,.m3-thread-status.is-notice{background:var(--md-tertiary-container);color:var(--md-on-tertiary-container)}.m3-thread-status.is-hot,.m3-thread-status.is-digest{background:var(--md-primary-container);color:var(--md-on-primary-container)}.m3-thread-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.m3-thread-title-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.m3-thread-title{font-family:var(--md-font-brand);font-size:15px;font-weight:700;color:var(--md-on-surface);line-height:1.4}.m3-thread-title:hover{color:var(--md-primary)}.m3-thread-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--md-on-surface-variant)}.m3-thread-stats{display:flex;align-items:center;gap:6px;flex-shrink:0}.m3-tpage-chip{padding:1px 7px;border-radius:999px;font-size:11px;background:var(--md-surface-container-high);color:var(--md-on-surface-variant)}.m3-tpage-chip:hover{background:var(--md-primary-container);color:var(--md-on-primary-container)}.m3-wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px}.m3-wall-card{background:var(--md-surface-container-lowest);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-lg);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s var(--md-ease-expressive),border-color .18s}.m3-wall-card:hover{transform:translateY(-3px);border-color:var(--md-primary)}.m3-wall-media{position:relative;aspect-ratio:4 / 3;background:var(--md-surface-container);overflow:hidden}.m3-wall-media img{width:100%;height:100%;object-fit:cover;display:block}.m3-wall-grid.is-contain .m3-wall-media img{object-fit:contain}.m3-wall-overlay{position:absolute;top:8px;right:8px;display:flex;gap:6px;opacity:0;transition:opacity .16s}.m3-wall-card:hover .m3-wall-overlay{opacity:1}.m3-wall-float-btn{width:34px;height:34px;border-radius:50%;border:none;background:#141016b8;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.m3-wall-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}.m3-wall-title{font-family:var(--md-font-brand);font-size:13.5px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.m3-wall-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:11.5px;color:var(--md-on-surface-variant)}";
 
   // src/themes/md3e/styles/read.css
-  var read_default = ".m3-thread-hero{background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-xl);padding:20px 24px;display:flex;flex-direction:column;gap:12px}.m3-thread-h1{margin:0;font-family:var(--md-font-brand);font-size:clamp(18px,2.2vw,24px);font-weight:700;line-height:1.38}.m3-post-list{display:flex;flex-direction:column;gap:14px}.m3-post-card{background:var(--md-surface-container-lowest);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-lg);overflow:hidden;box-shadow:var(--md-elev-1)}.m3-post-card.is-op{border-color:color-mix(in srgb,var(--md-primary) 50%,var(--md-outline-variant))}.m3-post-head{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--md-surface-container-low);border-bottom:1px solid var(--md-outline-variant)}.m3-post-author{display:flex;align-items:center;gap:12px;min-width:0}.m3-avatar-btn{width:44px;height:44px;padding:0;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid var(--md-outline-variant);background:var(--md-surface-container-high);cursor:pointer}.m3-avatar-btn img{width:100%;height:100%;object-fit:cover;display:block}.m3-author-name{font-family:var(--md-font-brand);font-size:14.5px;font-weight:700;color:var(--md-on-surface)}.m3-post-time{font-size:12px;color:var(--md-on-surface-variant);margin-top:2px}.m3-buy-card{margin:14px 0;padding:16px 20px;border-radius:var(--md-radius-lg);background:var(--md-primary-container);color:var(--md-on-primary-container);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}.m3-buy-card.is-unlocked{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}.m3-buy-info{display:flex;align-items:center;gap:12px}.m3-buy-icon{width:40px;height:40px;border-radius:14px;background:color-mix(in srgb,currentColor 14%,transparent);display:inline-flex;align-items:center;justify-content:center}.m3-marks-box{margin:0 22px 14px;padding:10px 14px;border-radius:var(--md-radius-md);background:var(--md-surface-container);font-size:12.5px;color:var(--md-on-surface-variant)}.m3-post-foot{padding:10px 18px;border-top:1px solid var(--md-outline-variant);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.m3-qreply-card{background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-xl);padding:18px 20px}";
+  var read_default = ".m3-thread-hero{background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-xl);padding:20px 24px;display:flex;flex-direction:column;gap:12px}.m3-thread-h1{margin:0;font-family:var(--md-font-brand);font-size:clamp(18px,2.2vw,24px);font-weight:700;line-height:1.38}.m3-post-list{display:flex;flex-direction:column;gap:14px}.m3-post-card{background:var(--md-surface-container-lowest);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-lg);overflow:hidden;box-shadow:var(--md-elev-1)}.m3-post-card.is-op{border-color:color-mix(in srgb,var(--md-primary) 50%,var(--md-outline-variant))}.m3-post-head{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--md-surface-container-low);border-bottom:1px solid var(--md-outline-variant)}.m3-post-author{display:flex;align-items:center;gap:12px;min-width:0}.m3-avatar-btn{width:44px;height:44px;padding:0;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid var(--md-outline-variant);background:var(--md-surface-container-high);cursor:pointer}.m3-avatar-btn img{width:100%;height:100%;object-fit:cover;display:block}.m3-author-name{font-family:var(--md-font-brand);font-size:14.5px;font-weight:700;color:var(--md-on-surface)}.m3-post-time{font-size:12px;color:var(--md-on-surface-variant);margin-top:2px}.m3-buy-card{margin:14px 0;padding:16px 20px;border-radius:var(--md-radius-lg);background:var(--md-primary-container);color:var(--md-on-primary-container);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}.m3-buy-card.is-unlocked{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}.m3-buy-info{display:flex;align-items:center;gap:12px}.m3-buy-icon{width:40px;height:40px;border-radius:14px;background:color-mix(in srgb,currentColor 14%,transparent);display:inline-flex;align-items:center;justify-content:center}.m3-marks-box{margin:0 22px 14px;padding:10px 14px;border-radius:var(--md-radius-md);background:var(--md-surface-container);font-size:12.5px;color:var(--md-on-surface-variant)}.m3-reply-banner{margin:12px 22px 0;padding:8px 13px;border-radius:var(--md-radius-md);background:var(--md-secondary-container);color:var(--md-on-secondary-container);display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;border:none;text-align:left;max-width:calc(100% - 44px)}button.m3-reply-banner{cursor:pointer;transition:filter .14s}button.m3-reply-banner:hover{filter:brightness(.95)}.m3-qreply-target{display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin-bottom:10px;border-radius:var(--md-radius-md);background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:12.5px;font-weight:600}.m3-qreply-target.is-visible{display:flex}.m3-post-foot{padding:10px 18px;border-top:1px solid var(--md-outline-variant);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.m3-qreply-card{background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-xl);padding:18px 20px}";
 
   // src/themes/md3e/styles/subpages.css
   var subpages_default = ".m3-u-hero{background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-xl);padding:22px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}.m3-u-identity{display:flex;align-items:center;gap:16px;min-width:0}.m3-u-avatar{width:72px;height:72px;border-radius:22px;object-fit:cover;border:2px solid var(--md-primary-container)}.m3-u-tabs{display:flex;flex-wrap:wrap;gap:8px}.m3-u-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:16px;align-items:start}.m3-settings-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}.m3-settings-nav{background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-lg);padding:10px;display:flex;flex-direction:column;gap:4px}.m3-settings-nav a{padding:10px 14px;border-radius:var(--md-radius-full);font-family:var(--md-font-brand);font-size:13.5px;font-weight:600;color:var(--md-on-surface-variant)}.m3-settings-nav a:hover{background:var(--md-surface-container-high);color:var(--md-on-surface)}.m3-settings-nav a.is-active{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}.m3-task-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}.m3-task-card{background:var(--md-surface-container-lowest);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-lg);padding:16px 18px;display:flex;flex-direction:column;gap:12px}.m3-task-icon-box{width:52px;height:52px;border-radius:16px;flex-shrink:0;background:var(--md-surface-container);display:inline-flex;align-items:center;justify-content:center;overflow:hidden}.m3-task-icon-box img{width:42px;height:42px;object-fit:contain}.m3-task-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--md-outline-variant)}.m3-composer-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:start}.m3-post-rule{padding:12px 16px;border-radius:var(--md-radius-md);background:var(--md-tertiary-container);color:var(--md-on-tertiary-container);font-size:13px}.m3-auth-card{max-width:560px;width:100%;margin:24px auto;background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-xl);padding:26px 28px;display:flex;flex-direction:column;gap:16px}.m3-status-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--md-surface)}.m3-status-card{max-width:460px;width:100%;text-align:center;padding:30px 28px;background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:var(--md-radius-xl);display:flex;flex-direction:column;align-items:center;gap:14px}.m3-status-icon{width:56px;height:56px;border-radius:18px;background:var(--md-primary-container);color:var(--md-on-primary-container);display:inline-flex;align-items:center;justify-content:center}@media(max-width:860px){.m3-u-grid,.m3-settings-grid,.m3-composer-grid{grid-template-columns:1fr}}";
@@ -244,6 +244,129 @@
       return true;
     }
     return false;
+  }
+  function isJsOrHashLink(anchor) {
+    if (!anchor) return false;
+    const href = (anchor.getAttribute?.("href") || "").trim();
+    const onclick = (anchor.getAttribute?.("onclick") || "").trim();
+    return Boolean(onclick || !href || /^#/.test(href) || /^javascript:/i.test(href));
+  }
+  function triggerNativeActionLink(origA) {
+    if (!origA) return false;
+    const href = (origA.getAttribute?.("href") || "").trim();
+    const onclick = (origA.getAttribute?.("onclick") || "").trim();
+    if (!onclick && href && !/^#/.test(href) && !/^javascript:/i.test(href)) {
+      if (typeof location !== "undefined") location.href = href;
+      return true;
+    }
+    const preventNav = (ev) => ev.preventDefault();
+    origA.addEventListener?.("click", preventNav, { once: true });
+    try {
+      origA.click?.();
+    } finally {
+      origA.removeEventListener?.("click", preventNav);
+    }
+    return true;
+  }
+  function triggerFloorReply(floor, quickReplyForm, qreplyEl, { onNotify, onTarget } = {}) {
+    const origA = floor?.replyOrigA;
+    const titleInput = quickReplyForm ? qs('input[name="atc_title"]', quickReplyForm) : null;
+    const beforeVal = titleInput ? titleInput.value : "";
+    if (origA) {
+      const href = (origA.getAttribute?.("href") || "").trim();
+      const onclick2 = (origA.getAttribute?.("onclick") || "").trim();
+      if (!onclick2 && href && !/^#/.test(href) && !/^javascript:/i.test(href)) {
+        if (typeof location !== "undefined") location.href = href;
+        return;
+      }
+      triggerNativeActionLink(origA);
+    }
+    const onclick = origA?.getAttribute?.("onclick") || "";
+    const m = onclick.match(/postreply\(\s*['"]([^'"]+)['"]/i);
+    const fallbackTitle = m ? m[1] : floor?.floorText && floor?.authorName ? `回 ${floor.floorText}(${floor.authorName}) 的帖子` : "";
+    if (titleInput && titleInput.value === beforeVal && fallbackTitle) {
+      titleInput.value = /^Re:/i.test(fallbackTitle) ? fallbackTitle : `Re:${fallbackTitle}`;
+    }
+    const activeTitle = titleInput && titleInput.value.trim() || fallbackTitle;
+    onTarget?.(activeTitle, titleInput);
+    const ta = qreplyEl && qs("textarea", qreplyEl) || quickReplyForm && qs("textarea", quickReplyForm);
+    if (ta) {
+      (qreplyEl || ta).scrollIntoView?.({ behavior: "smooth", block: "center" });
+      ta.focus?.();
+    }
+    if (floor?.authorName) {
+      onNotify?.(`正在回复 ${floor.floorText || ""} (${floor.authorName})`.replace(/\s+/g, " ").trim());
+    }
+  }
+  function findFloorAnchorByLabel(floors = [], label = "") {
+    const raw = String(label || "").trim();
+    if (!raw || !floors.length) return "";
+    if (/^(?:楼主|GF|0楼?)$/i.test(raw)) {
+      const op = floors.find((f) => f.isOP);
+      return op ? op.anchorName : "";
+    }
+    const numM = raw.match(/(\d+)/);
+    const targetNum = numM ? parseInt(numM[1], 10) : NaN;
+    const exact = floors.find((f) => {
+      const ft = String(f.floorText || "").trim();
+      if (ft.toLowerCase() === raw.toLowerCase()) return true;
+      if (!Number.isNaN(targetNum)) {
+        const fm = ft.match(/(\d+)/);
+        if (fm && parseInt(fm[1], 10) === targetNum) return true;
+      }
+      return false;
+    });
+    return exact ? exact.anchorName : "";
+  }
+  function createReplyBanner(rt, floors, cls, replyIconHtml) {
+    if (!rt) return null;
+    const label = rt.isReplyToFloor ? `回复 ${rt.floor}${rt.author ? ` · ${rt.author}` : ""}` : rt.raw;
+    const anchor = rt.isReplyToFloor ? findFloorAnchorByLabel(floors, rt.floor) : "";
+    const html = `${replyIconHtml}<span>${escapeHtml(label)}</span>`;
+    if (!anchor) return el("div", { className: cls, html });
+    return el("button", {
+      type: "button",
+      className: cls,
+      title: `定位到 ${rt.floor}`,
+      html,
+      onClick: () => document.getElementById(`sp-floor-${anchor}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
+    });
+  }
+  function createActionLink(origA, cls, contentHtml, textOnly = "") {
+    if (!origA) return null;
+    const body = contentHtml ? { html: contentHtml } : { text: textOnly };
+    if (isJsOrHashLink(origA)) {
+      return el("button", { type: "button", className: cls, ...body, onClick: () => triggerNativeActionLink(origA) });
+    }
+    return el("a", { className: cls, href: origA.getAttribute("href") || "#", ...body });
+  }
+  function createQreplyTargetBar(quickReplyForm, { barCls, btnCls, closeIconHtml }) {
+    const label = el("span");
+    const bar = el("div", { className: barCls }, [
+      label,
+      el("button", {
+        type: "button",
+        className: btnCls,
+        style: "width:24px;height:24px;",
+        title: "取消指定楼层回复",
+        html: closeIconHtml,
+        onClick: () => {
+          const inp = quickReplyForm && qs('input[name="atc_title"]', quickReplyForm);
+          if (inp) inp.value = "";
+          bar.classList.remove("is-visible");
+        }
+      })
+    ]);
+    const update = (title) => {
+      const clean = String(title || "").replace(/^Re:\s*/i, "").trim();
+      if (!clean) {
+        bar.classList.remove("is-visible");
+        return;
+      }
+      label.textContent = `回复目标：${clean}`;
+      bar.classList.add("is-visible");
+    };
+    return { bar, update };
   }
 
   // src/shared/route.js
@@ -1423,6 +1546,37 @@
       pagination: extractPagination(doc, ignoreSelector)
     };
   }
+  function parseReplyTarget(subjectText, threadTitle = "") {
+    const raw = String(subjectText || "").replace(/\s+/g, " ").trim();
+    if (!raw) return null;
+    const cleanThread = String(threadTitle || "").replace(/\s+/g, " ").trim();
+    const withoutRe = raw.replace(/^Re:\s*/i, "").trim();
+    if (!withoutRe || cleanThread && withoutRe === cleanThread) return null;
+    const floorReply = withoutRe.match(/^回\s*([^\s(（]+)\s*[（(]([^)）]+)[)）]\s*(?:的帖子|的贴子)?$/i) || withoutRe.match(/^回\s*([^\s(（]+)\s*[（(]([^)）]+)[)）]/i);
+    if (floorReply) {
+      return {
+        isReplyToFloor: true,
+        floor: floorReply[1].trim(),
+        author: floorReply[2].trim(),
+        raw: withoutRe
+      };
+    }
+    const simpleFloorReply = withoutRe.match(/^回(?:复)?\s*(\d+\s*楼|B\d+F?|GF|楼主)\s*(?:的帖子|的贴子)?$/i);
+    if (simpleFloorReply) {
+      return {
+        isReplyToFloor: true,
+        floor: simpleFloorReply[1].replace(/\s+/g, ""),
+        author: "",
+        raw: withoutRe
+      };
+    }
+    return {
+      isReplyToFloor: false,
+      floor: "",
+      author: "",
+      raw: withoutRe
+    };
+  }
   function extractReadData(doc = document, ignoreSelector = "") {
     const subjectH1 = qs("#subject_tpc", doc);
     const rawTitle = subjectH1 ? subjectH1.textContent.trim() : (doc.title || "").split("|")[0].split("-")[0].trim();
@@ -1441,7 +1595,7 @@
       const tpcContent = qs('.tpc_content [id^="read_"]', tbl);
       if (!tpcContent) return;
       const pid = tpcContent.id.replace("read_", "");
-      const isOP = pid === "tpc" || idx === 0;
+      const isOP = pid === "tpc";
       const prevAnchor = tbl.parentElement?.previousElementSibling;
       const anchorName = prevAnchor && prevAnchor.tagName === "A" && prevAnchor.getAttribute("name") || pid;
       const authorLink = qs('th.r_two div[align="center"] a', tbl) || qs("th.r_two strong a", tbl) || qs('th.r_two a[href*="u.php"]', tbl);
@@ -1464,6 +1618,10 @@
       }
       const onlyAuthorHref = qs('.tiptop .fr a[href*="-uid-"]', tbl)?.getAttribute("href") || "";
       const peacemakers = qsa(".apeacemaker", tbl);
+      const tdEl = qs(`#td_${pid}`, tbl);
+      const floorSubjectEl = qs(`#subject_${pid}`, tbl) || (pid !== "tpc" ? qs('[id^="subject_"]', tbl) : null) || (tdEl ? qsa("h1, .h1, .tpc_title", tdEl).find((n) => !n.closest?.(".tpc_content")) : null);
+      const floorSubject = floorSubjectEl ? floorSubjectEl.textContent.replace(/\s+/g, " ").trim() : "";
+      const replyTarget = !isOP ? parseReplyTarget(floorSubject, rawTitle) : null;
       const contentBox = qs(`#td_${pid} .tpc_content`, tbl) || tpcContent.parentElement;
       const floorImages = [];
       if (contentBox) {
@@ -1483,6 +1641,7 @@
         return { node: hq, text, origBtn, onclickCode, hasBuyAction };
       }) : [];
       const markEl = qs(`#mark_${pid}`, tbl) || qs("div.tips.tal", tbl);
+      const commentEl = qs(`#comment_${pid}`, tbl);
       floors.push({
         pid,
         idx,
@@ -1501,10 +1660,13 @@
         bianjiActions,
         onlyAuthorHref,
         peacemakers,
+        floorSubject,
+        replyTarget,
         contentBox,
         floorImages,
         buyBlocks,
         markEl: markEl && markEl.textContent.trim() ? markEl : null,
+        commentEl: commentEl && commentEl.textContent.trim() ? commentEl : null,
         replyOrigA: qs(".readbot .huifu a", tbl),
         quoteOrigA: qs(".readbot .yinyong a", tbl),
         favorOrigA: qs(".readbot .shou a", tbl),
@@ -2780,15 +2942,15 @@
         }
       }, [el("img", { src: f.avatarSrc || "images/face/none.gif", alt: f.authorName, referrerpolicy: "no-referrer" })]);
       const footLeft = el("div", { style: "display:flex;gap:6px;flex-wrap:wrap;" }, [
-        f.replyOrigA ? el("a", { className: "m3-btn m3-btn-sm m3-btn-tonal", href: f.replyOrigA.getAttribute("href") || "#", html: `${icon("reply")}<span>回复</span>`, onClick: (e) => {
-          if (/^javascript:/i.test(f.replyOrigA.getAttribute("href") || "")) {
-            e.preventDefault();
-            f.replyOrigA.click();
-          }
-        } }) : null,
-        f.quoteOrigA ? el("a", { className: "m3-btn m3-btn-sm", href: f.quoteOrigA.getAttribute("href") || "#", html: `${icon("quote")}<span>引用</span>` }) : null,
+        f.replyOrigA ? el("button", {
+          type: "button",
+          className: "m3-btn m3-btn-sm m3-btn-tonal",
+          html: `${icon("reply")}<span>回复</span>`,
+          onClick: () => triggerFloorReply(f, data.quickReplyForm, qs("#sp-md3e-qreply"), { onNotify: showSnackbar, onTarget: qreplyTarget.update })
+        }) : null,
+        createActionLink(f.quoteOrigA, "m3-btn m3-btn-sm", `${icon("quote")}<span>引用</span>`),
         f.editHref ? el("a", { className: "m3-btn m3-btn-sm m3-btn-outlined", href: f.editHref, html: `${icon("edit")}<span>编辑</span>` }) : null,
-        ...(f.bianjiActions || []).map((act) => el("a", { className: "m3-btn m3-btn-sm", href: act.href, text: act.text })),
+        ...(f.bianjiActions || []).map((act) => createActionLink(act.origA, "m3-btn m3-btn-sm", "", act.text)),
         f.favorOrigA ? el("button", { type: "button", className: "m3-btn m3-btn-sm", html: `${icon("bookmark")}<span>收藏</span>`, onClick: () => favorThread(data.tid, { onNotify: showSnackbar }) }) : null
       ]);
       const footRight = el("div", { style: "display:flex;gap:6px;align-items:center;" }, [
@@ -2812,14 +2974,17 @@
           ]),
           el("span", { className: "m3-badge m3-badge-secondary", text: f.floorText })
         ]),
+        createReplyBanner(f.replyTarget, data.floors, "m3-reply-banner", icon("reply")),
         el("div", { className: "m3-post-body" }, [f.contentBox]),
         f.markEl ? el("div", { className: "m3-marks-box" }, [f.markEl]) : null,
+        f.commentEl ? el("div", { className: "m3-marks-box" }, [f.commentEl]) : null,
         el("footer", { className: "m3-post-foot" }, [footLeft, footRight])
       ]));
     });
     mount.appendChild(postList);
     const botPag = renderPagination(data.pagination);
     if (botPag) mount.appendChild(botPag);
+    const qreplyTarget = createQreplyTargetBar(data.quickReplyForm, { barCls: "m3-qreply-target", btnCls: "m3-icon-btn", closeIconHtml: icon("close") });
     if (data.quickReplyForm) {
       const ta = qs("textarea", data.quickReplyForm);
       ta?.addEventListener("keydown", (e) => {
@@ -2833,6 +2998,7 @@
           el("h3", { text: "快速回复", style: "margin:0;font-family:var(--md-font-brand);font-size:16px;" }),
           el("span", { className: "m3-kbd", text: "Ctrl/⌘ + Enter 提交" })
         ]),
+        qreplyTarget.bar,
         data.quickReplyForm
       ]));
     }

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 
 import { detectRoute } from '../src/shared/route.js';
 import { migrateLegacyPrefs } from '../src/shared/store.js';
-import { parseFidFromHref, parseTidFromHref, escapeHtml, isHtmlDocument, scrollToHashFloor } from '../src/shared/dom.js';
+import { parseFidFromHref, parseTidFromHref, escapeHtml, isHtmlDocument, scrollToHashFloor, isJsOrHashLink, triggerFloorReply, findFloorAnchorByLabel } from '../src/shared/dom.js';
 import { parseAjaxText, parseDocumentWriteFeed, classifyFavorResponse } from '../src/shared/ajax.js';
-import { parseSmartTitle, extractPagination, extractReadData } from '../src/shared/parsers.js';
+import { parseSmartTitle, extractPagination, extractReadData, parseReplyTarget } from '../src/shared/parsers.js';
 import { computeSnellDeflection } from '../src/themes/liquid-glass/optics.js';
 
 function makeMockDoc(selectors = {}, bodyText = '', title = '') {
@@ -284,6 +284,103 @@ test('parseDocumentWriteFeed strips embedded HTML tags safely', () => {
   const items = parseDocumentWriteFeed(sample);
   assert.equal(items.length, 1);
   assert.equal(items[0].title, '安全标题');
+});
+
+test('parseReplyTarget extracts floor reply targets and ignores redundant Re:threadTitle', () => {
+  const r1 = parseReplyTarget('Re:回 2楼(张三) 的帖子', '测试主帖');
+  assert.deepEqual(r1, { isReplyToFloor: true, floor: '2楼', author: '张三', raw: '回 2楼(张三) 的帖子' });
+
+  const r2 = parseReplyTarget('回 楼主(李四) 的帖子', '测试主帖');
+  assert.deepEqual(r2, { isReplyToFloor: true, floor: '楼主', author: '李四', raw: '回 楼主(李四) 的帖子' });
+
+  assert.equal(parseReplyTarget('Re:测试主帖', '测试主帖'), null);
+
+  const custom = parseReplyTarget('补充解压密码', '测试主帖');
+  assert.deepEqual(custom, { isReplyToFloor: false, floor: '', author: '', raw: '补充解压密码' });
+});
+
+test('extractReadData extracts per-floor #subject_${pid} replyTarget including on page 2+', () => {
+  const contentBox = { querySelectorAll: () => [] };
+  const replyContent = { id: 'read_88888', parentElement: contentBox };
+  const tbl = {
+    parentElement: null,
+    querySelector: (sel) => {
+      if (sel.includes('[id^="read_"]')) return replyContent;
+      if (sel === '#subject_88888') return { textContent: 'Re:回 1楼(测试楼主) 的帖子' };
+      if (sel === '#td_88888 .tpc_content') return contentBox;
+      return null;
+    },
+    querySelectorAll: () => []
+  };
+  const fakeDoc = {
+    title: '测试帖子 - 南+',
+    querySelector: (sel) => (sel === '#subject_tpc' ? { textContent: '测试帖子' } : null),
+    querySelectorAll: (sel) => (sel === 'table.js-post' ? [tbl] : [])
+  };
+  const res = extractReadData(fakeDoc);
+  assert.equal(res.floors.length, 1);
+  assert.equal(res.floors[0].isOP, false);
+  assert.deepEqual(res.floors[0].replyTarget, {
+    isReplyToFloor: true,
+    floor: '1楼',
+    author: '测试楼主',
+    raw: '回 1楼(测试楼主) 的帖子'
+  });
+});
+
+test('triggerFloorReply prevents default href="###" navigation and populates atc_title', () => {
+  let prevented = false;
+  let nativeClicked = false;
+  let listeners = [];
+  const origA = {
+    getAttribute: (k) => (k === 'href' ? '###' : k === 'onclick' ? "postreply('回 2楼(张三) 的帖子');" : null),
+    addEventListener: (_type, fn) => listeners.push(fn),
+    removeEventListener: (_type, fn) => { listeners = listeners.filter((f) => f !== fn); },
+    click: () => {
+      nativeClicked = true;
+      const ev = { preventDefault: () => { prevented = true; } };
+      listeners.forEach((fn) => fn(ev));
+    }
+  };
+  assert.equal(isJsOrHashLink(origA), true);
+
+  let focused = false;
+  let scrolled = false;
+  const titleInput = { value: '' };
+  const textarea = {
+    focus: () => { focused = true; },
+    scrollIntoView: () => { scrolled = true; }
+  };
+  const form = {
+    querySelector: (sel) => (sel === 'input[name="atc_title"]' ? titleInput : sel === 'textarea' ? textarea : null)
+  };
+  let notified = '';
+  let targetShown = '';
+
+  triggerFloorReply(
+    { replyOrigA: origA, floorText: '2楼', authorName: '张三' },
+    form,
+    null,
+    {
+      onNotify: (msg) => { notified = msg; },
+      onTarget: (t) => { targetShown = t; }
+    }
+  );
+
+  assert.equal(nativeClicked, true);
+  assert.equal(prevented, true);
+  assert.equal(titleInput.value, 'Re:回 2楼(张三) 的帖子');
+  assert.equal(targetShown, 'Re:回 2楼(张三) 的帖子');
+  assert.equal(focused, true);
+  assert.equal(scrolled, true);
+  assert.match(notified, /2楼/);
+
+  const floors = [
+    { isOP: true, floorText: 'GF', anchorName: 'tpc' },
+    { isOP: false, floorText: 'B2F', anchorName: '1002' }
+  ];
+  assert.equal(findFloorAnchorByLabel(floors, '楼主'), 'tpc');
+  assert.equal(findFloorAnchorByLabel(floors, '2楼'), '1002');
 });
 
 

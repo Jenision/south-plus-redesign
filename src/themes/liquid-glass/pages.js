@@ -1,4 +1,4 @@
-import { el, qs, qsa, escapeHtml, htmlToLines, copyText, scrollToHashFloor } from '../../shared/dom.js';
+import { el, qs, qsa, escapeHtml, htmlToLines, copyText, scrollToHashFloor, triggerFloorReply, createReplyBanner, createActionLink, createQreplyTargetBar } from '../../shared/dom.js';
 import { favorThread, toggleForumShortcut, createFeedsController } from '../../shared/ajax.js';
 import {
   extractIndexData,
@@ -440,14 +440,21 @@ export function renderReadPage(mount) {
         ]),
         el('span', { className: 'lg-badge lg-badge-neutral', text: f.floorText })
       ]),
+      createReplyBanner(f.replyTarget, data.floors, 'lg-reply-banner', icon('reply')),
       el('div', { className: 'lg-post-body' }, [f.contentBox]),
       f.markEl ? el('div', { style: 'margin:0 22px 14px;padding:10px 14px;border-radius:14px;background:var(--lg-surface-sub);font-size:12.5px;' }, [f.markEl]) : null,
+      f.commentEl ? el('div', { style: 'margin:0 22px 14px;padding:10px 14px;border-radius:14px;background:var(--lg-surface-sub);font-size:12.5px;' }, [f.commentEl]) : null,
       el('footer', { className: 'lg-post-foot' }, [
         el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
-          f.replyOrigA ? el('a', { className: 'lg-btn lg-btn-sm lg-btn-tinted', href: f.replyOrigA.getAttribute('href') || '#', html: `${icon('reply')}<span>回复</span>`, onClick: (e) => { if (/^javascript:/i.test(f.replyOrigA.getAttribute('href') || '')) { e.preventDefault(); f.replyOrigA.click(); } } }) : null,
-          f.quoteOrigA ? el('a', { className: 'lg-btn lg-btn-sm', href: f.quoteOrigA.getAttribute('href') || '#', html: `${icon('quote')}<span>引用</span>` }) : null,
+          f.replyOrigA ? el('button', {
+            type: 'button',
+            className: 'lg-btn lg-btn-sm lg-btn-tinted',
+            html: `${icon('reply')}<span>回复</span>`,
+            onClick: () => triggerFloorReply(f, data.quickReplyForm, qs('#sp-lg-qreply'), { onNotify: showToast, onTarget: qreplyTarget.update })
+          }) : null,
+          createActionLink(f.quoteOrigA, 'lg-btn lg-btn-sm', `${icon('quote')}<span>引用</span>`),
           f.editHref ? el('a', { className: 'lg-btn lg-btn-sm lg-btn-tinted', href: f.editHref, html: `${icon('edit')}<span>编辑</span>` }) : null,
-          ...(f.bianjiActions || []).map((act) => el('a', { className: 'lg-btn lg-btn-sm', href: act.href, text: act.text })),
+          ...(f.bianjiActions || []).map((act) => createActionLink(act.origA, 'lg-btn lg-btn-sm', '', act.text)),
           f.favorOrigA ? el('button', { type: 'button', className: 'lg-btn lg-btn-sm', html: `${icon('bookmark')}<span>收藏</span>`, onClick: () => favorThread(data.tid, { onNotify: showToast }) }) : null
         ]),
         el('div', { style: 'display:flex;gap:6px;align-items:center;' }, [
@@ -462,6 +469,8 @@ export function renderReadPage(mount) {
   const botPag = renderPagination(data.pagination);
   if (botPag) mount.appendChild(botPag);
 
+  const qreplyTarget = createQreplyTargetBar(data.quickReplyForm, { barCls: 'lg-qreply-target', btnCls: 'lg-icon-btn', closeIconHtml: icon('close') });
+
   if (data.quickReplyForm) {
     const ta = qs('textarea', data.quickReplyForm);
     ta?.addEventListener('keydown', (e) => {
@@ -475,6 +484,7 @@ export function renderReadPage(mount) {
         el('strong', { text: '快速回复', style: 'font-size:15.5px;' }),
         el('span', { className: 'lg-kbd', text: '⌘/Ctrl + Enter 提交' })
       ]),
+      qreplyTarget.bar,
       data.quickReplyForm
     ]));
   }

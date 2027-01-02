@@ -920,6 +920,43 @@ export function extractThreadWallData(doc = document, ignoreSelector = '') {
   };
 }
 
+export function parseReplyTarget(subjectText, threadTitle = '') {
+  const raw = String(subjectText || '').replace(/\s+/g, ' ').trim();
+  if (!raw) return null;
+
+  const cleanThread = String(threadTitle || '').replace(/\s+/g, ' ').trim();
+  const withoutRe = raw.replace(/^Re:\s*/i, '').trim();
+  if (!withoutRe || (cleanThread && withoutRe === cleanThread)) return null;
+
+  const floorReply = withoutRe.match(/^回\s*([^\s(（]+)\s*[（(]([^)）]+)[)）]\s*(?:的帖子|的贴子)?$/i)
+    || withoutRe.match(/^回\s*([^\s(（]+)\s*[（(]([^)）]+)[)）]/i);
+  if (floorReply) {
+    return {
+      isReplyToFloor: true,
+      floor: floorReply[1].trim(),
+      author: floorReply[2].trim(),
+      raw: withoutRe
+    };
+  }
+
+  const simpleFloorReply = withoutRe.match(/^回(?:复)?\s*(\d+\s*楼|B\d+F?|GF|楼主)\s*(?:的帖子|的贴子)?$/i);
+  if (simpleFloorReply) {
+    return {
+      isReplyToFloor: true,
+      floor: simpleFloorReply[1].replace(/\s+/g, ''),
+      author: '',
+      raw: withoutRe
+    };
+  }
+
+  return {
+    isReplyToFloor: false,
+    floor: '',
+    author: '',
+    raw: withoutRe
+  };
+}
+
 export function extractReadData(doc = document, ignoreSelector = '') {
   const subjectH1 = qs('#subject_tpc', doc);
   const rawTitle = subjectH1 ? subjectH1.textContent.trim() : (doc.title || '').split('|')[0].split('-')[0].trim();
@@ -941,7 +978,7 @@ export function extractReadData(doc = document, ignoreSelector = '') {
     const tpcContent = qs('.tpc_content [id^="read_"]', tbl);
     if (!tpcContent) return;
     const pid = tpcContent.id.replace('read_', '');
-    const isOP = pid === 'tpc' || idx === 0;
+    const isOP = pid === 'tpc';
 
     const prevAnchor = tbl.parentElement?.previousElementSibling;
     const anchorName = (prevAnchor && prevAnchor.tagName === 'A' && prevAnchor.getAttribute('name')) || pid;
@@ -973,6 +1010,13 @@ export function extractReadData(doc = document, ignoreSelector = '') {
     const onlyAuthorHref = qs('.tiptop .fr a[href*="-uid-"]', tbl)?.getAttribute('href') || '';
     const peacemakers = qsa('.apeacemaker', tbl);
 
+    const tdEl = qs(`#td_${pid}`, tbl);
+    const floorSubjectEl = qs(`#subject_${pid}`, tbl)
+      || (pid !== 'tpc' ? qs('[id^="subject_"]', tbl) : null)
+      || (tdEl ? qsa('h1, .h1, .tpc_title', tdEl).find((n) => !n.closest?.('.tpc_content')) : null);
+    const floorSubject = floorSubjectEl ? floorSubjectEl.textContent.replace(/\s+/g, ' ').trim() : '';
+    const replyTarget = !isOP ? parseReplyTarget(floorSubject, rawTitle) : null;
+
     const contentBox = qs(`#td_${pid} .tpc_content`, tbl) || tpcContent.parentElement;
     const floorImages = [];
     if (contentBox) {
@@ -994,6 +1038,7 @@ export function extractReadData(doc = document, ignoreSelector = '') {
     }) : [];
 
     const markEl = qs(`#mark_${pid}`, tbl) || qs('div.tips.tal', tbl);
+    const commentEl = qs(`#comment_${pid}`, tbl);
 
     floors.push({
       pid,
@@ -1013,10 +1058,13 @@ export function extractReadData(doc = document, ignoreSelector = '') {
       bianjiActions,
       onlyAuthorHref,
       peacemakers,
+      floorSubject,
+      replyTarget,
       contentBox,
       floorImages,
       buyBlocks,
       markEl: markEl && markEl.textContent.trim() ? markEl : null,
+      commentEl: commentEl && commentEl.textContent.trim() ? commentEl : null,
       replyOrigA: qs('.readbot .huifu a', tbl),
       quoteOrigA: qs('.readbot .yinyong a', tbl),
       favorOrigA: qs('.readbot .shou a', tbl),

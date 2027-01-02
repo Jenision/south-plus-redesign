@@ -27,6 +27,16 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: theme
+    attributes:
+      label: 使用的主题脚本
+      options:
+        - South Plus MD3E
+        - South Plus Liquid Glass
+        - South Plus Fluent 2
+    validations:
+      required: true
+  - type: dropdown
     id: manager
     attributes:
       label: 脚本管理器
@@ -34,6 +44,7 @@ body:
         - Tampermonkey
         - Violentmonkey
         - ScriptCat
+        - Stay
         - 其他
     validations:
       required: true
@@ -41,7 +52,7 @@ body:
     id: version
     attributes:
       label: 脚本版本
-      placeholder: 例如 1.0.0-dev 或最新 commit
+      placeholder: 例如 1.0.0
   - type: textarea
     id: logs
     attributes:

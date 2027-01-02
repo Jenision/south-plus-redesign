@@ -1,4 +1,4 @@
-import { el, qs, qsa, escapeHtml, htmlToLines, copyText, scrollToHashFloor } from '../../shared/dom.js';
+import { el, qs, qsa, escapeHtml, htmlToLines, copyText, scrollToHashFloor, triggerFloorReply, createReplyBanner, createActionLink, createQreplyTargetBar } from '../../shared/dom.js';
 import { favorThread, toggleForumShortcut, createFeedsController } from '../../shared/ajax.js';
 import {
   extractIndexData,
@@ -525,10 +525,15 @@ export function renderReadPage(mount) {
     }, [el('img', { src: f.avatarSrc || 'images/face/none.gif', alt: f.authorName, referrerpolicy: 'no-referrer' })]);
 
     const footLeft = el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
-      f.replyOrigA ? el('a', { className: 'm3-btn m3-btn-sm m3-btn-tonal', href: f.replyOrigA.getAttribute('href') || '#', html: `${icon('reply')}<span>回复</span>`, onClick: (e) => { if (/^javascript:/i.test(f.replyOrigA.getAttribute('href') || '')) { e.preventDefault(); f.replyOrigA.click(); } } }) : null,
-      f.quoteOrigA ? el('a', { className: 'm3-btn m3-btn-sm', href: f.quoteOrigA.getAttribute('href') || '#', html: `${icon('quote')}<span>引用</span>` }) : null,
+      f.replyOrigA ? el('button', {
+        type: 'button',
+        className: 'm3-btn m3-btn-sm m3-btn-tonal',
+        html: `${icon('reply')}<span>回复</span>`,
+        onClick: () => triggerFloorReply(f, data.quickReplyForm, qs('#sp-md3e-qreply'), { onNotify: showSnackbar, onTarget: qreplyTarget.update })
+      }) : null,
+      createActionLink(f.quoteOrigA, 'm3-btn m3-btn-sm', `${icon('quote')}<span>引用</span>`),
       f.editHref ? el('a', { className: 'm3-btn m3-btn-sm m3-btn-outlined', href: f.editHref, html: `${icon('edit')}<span>编辑</span>` }) : null,
-      ...(f.bianjiActions || []).map((act) => el('a', { className: 'm3-btn m3-btn-sm', href: act.href, text: act.text })),
+      ...(f.bianjiActions || []).map((act) => createActionLink(act.origA, 'm3-btn m3-btn-sm', '', act.text)),
       f.favorOrigA ? el('button', { type: 'button', className: 'm3-btn m3-btn-sm', html: `${icon('bookmark')}<span>收藏</span>`, onClick: () => favorThread(data.tid, { onNotify: showSnackbar }) }) : null
     ]);
 
@@ -554,8 +559,10 @@ export function renderReadPage(mount) {
         ]),
         el('span', { className: 'm3-badge m3-badge-secondary', text: f.floorText })
       ]),
+      createReplyBanner(f.replyTarget, data.floors, 'm3-reply-banner', icon('reply')),
       el('div', { className: 'm3-post-body' }, [f.contentBox]),
       f.markEl ? el('div', { className: 'm3-marks-box' }, [f.markEl]) : null,
+      f.commentEl ? el('div', { className: 'm3-marks-box' }, [f.commentEl]) : null,
       el('footer', { className: 'm3-post-foot' }, [footLeft, footRight])
     ]));
   });
@@ -563,6 +570,8 @@ export function renderReadPage(mount) {
 
   const botPag = renderPagination(data.pagination);
   if (botPag) mount.appendChild(botPag);
+
+  const qreplyTarget = createQreplyTargetBar(data.quickReplyForm, { barCls: 'm3-qreply-target', btnCls: 'm3-icon-btn', closeIconHtml: icon('close') });
 
   if (data.quickReplyForm) {
     const ta = qs('textarea', data.quickReplyForm);
@@ -577,6 +586,7 @@ export function renderReadPage(mount) {
         el('h3', { text: '快速回复', style: 'margin:0;font-family:var(--md-font-brand);font-size:16px;' }),
         el('span', { className: 'm3-kbd', text: 'Ctrl/⌘ + Enter 提交' })
       ]),
+      qreplyTarget.bar,
       data.quickReplyForm
     ]));
   }

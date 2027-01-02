@@ -207,3 +207,138 @@ export function scrollToHashFloor(doc = document, loc = typeof location !== 'und
   }
   return false;
 }
+
+export function isJsOrHashLink(anchor) {
+  if (!anchor) return false;
+  const href = (anchor.getAttribute?.('href') || '').trim();
+  const onclick = (anchor.getAttribute?.('onclick') || '').trim();
+  return Boolean(onclick || !href || /^#/.test(href) || /^javascript:/i.test(href));
+}
+
+export function triggerNativeActionLink(origA) {
+  if (!origA) return false;
+  const href = (origA.getAttribute?.('href') || '').trim();
+  const onclick = (origA.getAttribute?.('onclick') || '').trim();
+  if (!onclick && href && !/^#/.test(href) && !/^javascript:/i.test(href)) {
+    if (typeof location !== 'undefined') location.href = href;
+    return true;
+  }
+  // Prevent default anchor navigation so <base href> never hijacks href="#" / "###" back to homepage
+  const preventNav = (ev) => ev.preventDefault();
+  origA.addEventListener?.('click', preventNav, { once: true });
+  try {
+    origA.click?.();
+  } finally {
+    origA.removeEventListener?.('click', preventNav);
+  }
+  return true;
+}
+
+export function triggerFloorReply(floor, quickReplyForm, qreplyEl, { onNotify, onTarget } = {}) {
+  const origA = floor?.replyOrigA;
+  const titleInput = quickReplyForm ? qs('input[name="atc_title"]', quickReplyForm) : null;
+  const beforeVal = titleInput ? titleInput.value : '';
+
+  if (origA) {
+    const href = (origA.getAttribute?.('href') || '').trim();
+    const onclick = (origA.getAttribute?.('onclick') || '').trim();
+    if (!onclick && href && !/^#/.test(href) && !/^javascript:/i.test(href)) {
+      if (typeof location !== 'undefined') location.href = href;
+      return;
+    }
+    triggerNativeActionLink(origA);
+  }
+
+  const onclick = origA?.getAttribute?.('onclick') || '';
+  const m = onclick.match(/postreply\(\s*['"]([^'"]+)['"]/i);
+  const fallbackTitle = m
+    ? m[1]
+    : (floor?.floorText && floor?.authorName ? `回 ${floor.floorText}(${floor.authorName}) 的帖子` : '');
+
+  if (titleInput && titleInput.value === beforeVal && fallbackTitle) {
+    titleInput.value = /^Re:/i.test(fallbackTitle) ? fallbackTitle : `Re:${fallbackTitle}`;
+  }
+
+  const activeTitle = (titleInput && titleInput.value.trim()) || fallbackTitle;
+  onTarget?.(activeTitle, titleInput);
+
+  const ta = (qreplyEl && qs('textarea', qreplyEl)) || (quickReplyForm && qs('textarea', quickReplyForm));
+  if (ta) {
+    (qreplyEl || ta).scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    ta.focus?.();
+  }
+  if (floor?.authorName) {
+    onNotify?.(`正在回复 ${floor.floorText || ''} (${floor.authorName})`.replace(/\s+/g, ' ').trim());
+  }
+}
+
+export function findFloorAnchorByLabel(floors = [], label = '') {
+  const raw = String(label || '').trim();
+  if (!raw || !floors.length) return '';
+  if (/^(?:楼主|GF|0楼?)$/i.test(raw)) {
+    const op = floors.find((f) => f.isOP);
+    return op ? op.anchorName : '';
+  }
+  const numM = raw.match(/(\d+)/);
+  const targetNum = numM ? parseInt(numM[1], 10) : NaN;
+  const exact = floors.find((f) => {
+    const ft = String(f.floorText || '').trim();
+    if (ft.toLowerCase() === raw.toLowerCase()) return true;
+    if (!Number.isNaN(targetNum)) {
+      const fm = ft.match(/(\d+)/);
+      if (fm && parseInt(fm[1], 10) === targetNum) return true;
+    }
+    return false;
+  });
+  return exact ? exact.anchorName : '';
+}
+
+export function createReplyBanner(rt, floors, cls, replyIconHtml) {
+  if (!rt) return null;
+  const label = rt.isReplyToFloor ? `回复 ${rt.floor}${rt.author ? ` · ${rt.author}` : ''}` : rt.raw;
+  const anchor = rt.isReplyToFloor ? findFloorAnchorByLabel(floors, rt.floor) : '';
+  const html = `${replyIconHtml}<span>${escapeHtml(label)}</span>`;
+  if (!anchor) return el('div', { className: cls, html });
+  return el('button', {
+    type: 'button',
+    className: cls,
+    title: `定位到 ${rt.floor}`,
+    html,
+    onClick: () => document.getElementById(`sp-floor-${anchor}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  });
+}
+
+export function createActionLink(origA, cls, contentHtml, textOnly = '') {
+  if (!origA) return null;
+  const body = contentHtml ? { html: contentHtml } : { text: textOnly };
+  if (isJsOrHashLink(origA)) {
+    return el('button', { type: 'button', className: cls, ...body, onClick: () => triggerNativeActionLink(origA) });
+  }
+  return el('a', { className: cls, href: origA.getAttribute('href') || '#', ...body });
+}
+
+export function createQreplyTargetBar(quickReplyForm, { barCls, btnCls, closeIconHtml }) {
+  const label = el('span');
+  const bar = el('div', { className: barCls }, [
+    label,
+    el('button', {
+      type: 'button',
+      className: btnCls,
+      style: 'width:24px;height:24px;',
+      title: '取消指定楼层回复',
+      html: closeIconHtml,
+      onClick: () => {
+        const inp = quickReplyForm && qs('input[name="atc_title"]', quickReplyForm);
+        if (inp) inp.value = '';
+        bar.classList.remove('is-visible');
+      }
+    })
+  ]);
+  const update = (title) => {
+    const clean = String(title || '').replace(/^Re:\s*/i, '').trim();
+    if (!clean) { bar.classList.remove('is-visible'); return; }
+    label.textContent = `回复目标：${clean}`;
+    bar.classList.add('is-visible');
+  };
+  return { bar, update };
+}
